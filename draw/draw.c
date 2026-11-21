@@ -1044,13 +1044,6 @@ void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f
 
             for (uint8_t i = 0; i < num_clipped; i++) {
 
-                // vec3_f proj_point_a = to_cartesian_coords(multiply_vec4_mat4
-                //                                 ((vec4_f){clipped[i].p[0].x, clipped[i].p[0].y, clipped[i].p[0].z, 1.0f}, proj));
-                // vec3_f proj_point_b = to_cartesian_coords(multiply_vec4_mat4
-                //                                 ((vec4_f){clipped[i].p[1].x, clipped[i].p[1].y, clipped[i].p[1].z, 1.0f}, proj));
-                // vec3_f proj_point_c = to_cartesian_coords(multiply_vec4_mat4
-                //                                 ((vec4_f){clipped[i].p[2].x, clipped[i].p[2].y, clipped[i].p[2].z, 1.0f}, proj));
-
                 vec4_f proj_point_1 = multiply_vec4_mat4((vec4_f){clipped[i].p[0].x, clipped[i].p[0].y, clipped[i].p[0].z, 1.0f}, proj);
                 vec4_f proj_point_2 = multiply_vec4_mat4((vec4_f){clipped[i].p[1].x, clipped[i].p[1].y, clipped[i].p[1].z, 1.0f}, proj);
                 vec4_f proj_point_3 = multiply_vec4_mat4((vec4_f){clipped[i].p[2].x, clipped[i].p[2].y, clipped[i].p[2].z, 1.0f}, proj);
@@ -1125,10 +1118,6 @@ void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f
 
         for (node_t* curr = q->head; curr != NULL; curr = curr->next) {
             triangle_d t = *(triangle_d*)curr->data;
-            //draw_triangle_depth(t.p[0], t.p[1], t.p[2], t.color, buffer);
-            // draw_triangle_fill((vec2_f){t.p[0].x, t.p[0].y}, 
-            //                    (vec2_f){t.p[1].x, t.p[1].y}, 
-            //                    (vec2_f){t.p[2].x, t.p[2].y}, t.color, buffer);
             draw_triangle_tex(t.p[0], t.p[1], t.p[2], 
                               t.t[0], t.t[1], t.t[2], buffer, tex);
         }
