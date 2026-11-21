@@ -615,8 +615,8 @@ uint8_t triangle_clip_plane(vec3_f plane_p, vec3_f plane_n, triangle_d in_tri, t
         out_tri2->p[1] = out_tri1->p[2];
         out_tri2->t[1] = out_tri1->t[2];
         out_tri2->p[2] = vector_intersect_plane(plane_p, plane_n, *inside_points[0], *outside_points[0], &t);
-        out_tri1->t[2].x = inside_points_tex[0]->x + t * (outside_points_tex[0]->x - inside_points_tex[0]->x);
-        out_tri1->t[2].y = inside_points_tex[0]->y + t * (outside_points_tex[0]->y - inside_points_tex[0]->y);
+        out_tri2->t[2].x = inside_points_tex[0]->x + t * (outside_points_tex[0]->x - inside_points_tex[0]->x);
+        out_tri2->t[2].y = inside_points_tex[0]->y + t * (outside_points_tex[0]->y - inside_points_tex[0]->y);
 
         return 2;
     }
