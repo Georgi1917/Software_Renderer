@@ -17,7 +17,7 @@
 
 typedef struct {
     vec3_f p[3];
-    vec2_f t[3];
+    vec3_f t[3];
     pixel_data color;
 } triangle_d;
 
@@ -30,7 +30,7 @@ void draw_triangle_wireframe(vec2_f p0, vec2_f p1, vec2_f p2, pixel_data p_data,
 void draw_triangle_fill(vec2_f p0, vec2_f p1, vec2_f p2, pixel_data p_data, screen_buffer* buffer);
 void draw_triangle_depth(vec3_f p0, vec3_f p1, vec3_f p2, pixel_data p_data, screen_buffer* buffer);
 void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
-                       vec2_f uv0, vec2_f uv1, vec2_f uv2, 
+                       vec3_f uv0, vec3_f uv1, vec3_f uv2, 
                        screen_buffer* buffer, texture_t* tex);
 
 uint8_t triangle_clip_plane(vec3_f plane_p, vec3_f plane_n, triangle_d in_tri, triangle_d* out_tri1, triangle_d* out_tri2);

@@ -51,8 +51,8 @@ void _swap_var_f(float_t* a, float_t* b) {
     *b = temp;
 }
 
-void _swap_points_f(vec2_f* a, vec2_f* b) {
-    vec2_f temp = *a;
+void _swap_points_f(vec3_f* a, vec3_f* b) {
+    vec3_f temp = *a;
     *a = *b;
     *b = temp;
 }
@@ -353,7 +353,7 @@ void draw_triangle_depth(vec3_f p0, vec3_f p1, vec3_f p2, pixel_data p_data, scr
 }
 
 void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
-                       vec2_f uv0, vec2_f uv1, vec2_f uv2, 
+                       vec3_f uv0, vec3_f uv1, vec3_f uv2, 
                        screen_buffer* buffer, texture_t* tex)
 {
     vec2_i p0n = _denormalize_point_coords((vec2_f){p0.x, p0.y}, buffer->width, buffer->height);
@@ -383,32 +383,38 @@ void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
     float_t dz1 = p1.z  - p0.z;
     float_t du1 = uv1.x - uv0.x;
     float_t dv1 = uv1.y - uv0.y;
+    float_t dw1 = uv1.z - uv0.z;
 
     int16_t dy2 = p2n.y - p0n.y;
     int16_t dx2 = p2n.x - p0n.x;
     float_t dz2 = p2.z  - p0.z;
     float_t du2 = uv2.x - uv0.x;
     float_t dv2 = uv2.y - uv0.y;
+    float_t dw2 = uv2.z - uv0.z;
 
     float_t tex_u = 0.0f;
     float_t tex_v = 0.0f;
+    float_t tex_w = 0.0f;
 
     float_t dax_step = 0.0f, dbx_step = 0.0f;
     float_t dz1_step = 0.0f, dz2_step = 0.0f;
     float_t du1_step = 0.0f, dv1_step = 0.0f;
     float_t du2_step = 0.0f, dv2_step = 0.0f;
+    float_t dw1_step = 0.0f, dw2_step = 0.0f;
 
     if (dy1) {
         dax_step = dx1 / (float_t)abs(dy1);
         dz1_step = dz1 / (float_t)abs(dy1);
         du1_step = du1 / (float_t)abs(dy1);
         dv1_step = dv1 / (float_t)abs(dy1);
+        dw1_step = dw1 / (float_t)abs(dy1);
     }
     if (dy2) {
         dbx_step = dx2 / (float_t)abs(dy2);
         dz2_step = dz2 / (float_t)abs(dy2);
         du2_step = du2 / (float_t)abs(dy2);
         dv2_step = dv2 / (float_t)abs(dy2);
+        dw2_step = dw2 / (float_t)abs(dy2);
     }
 
     if (dy1) {
@@ -421,10 +427,12 @@ void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
             float_t start_z = p0.z + (float_t)(i - p0n.y) * dz1_step;
             float_t tex_su = uv0.x + (float_t)(i - p0n.y) * du1_step;
             float_t tex_sv = uv0.y + (float_t)(i - p0n.y) * dv1_step;
+            float_t tex_sw = uv0.z + (float_t)(i - p0n.y) * dw1_step;
 
             float_t end_z = p0.z + (float_t)(i - p0n.y) * dz2_step;
             float_t tex_eu = uv0.x + (float_t)(i - p0n.y) * du2_step;
             float_t tex_ev = uv0.y + (float_t)(i - p0n.y) * dv2_step;
+            float_t tex_ew = uv0.z + (float_t)(i - p0n.y) * dw2_step;
 
             if (ax > bx) {
                 int16_t x_temp = ax;
@@ -437,11 +445,13 @@ void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
 
                 _swap_var_f(&tex_su, &tex_eu);
                 _swap_var_f(&tex_sv, &tex_ev);
+                _swap_var_f(&tex_sw, &tex_ew);
             }
 
             z = start_z;
             tex_u = tex_su;
             tex_v = tex_sv;
+            tex_w = tex_sw;
 
             float_t t_step = 1.0f / ((float_t)(bx - ax));
             float_t t = 0.0f;
@@ -451,10 +461,11 @@ void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
                 z = (1.0f - t) * start_z + t * end_z;
                 tex_u = (1.0f - t) * tex_su + t * tex_eu;
                 tex_v = (1.0f - t) * tex_sv + t * tex_ev;
+                tex_w = (1.0f - t) * tex_sw + t * tex_ew;
 
                 if (z < buffer->z_buffer[j + i * buffer->width]) {
                     buffer->z_buffer[j + i * buffer->width] = z;
-                    put_pixel(j, i, buffer, sample_color(tex, tex_u, tex_v));
+                    put_pixel(j, i, buffer, sample_color(tex, tex_u / tex_w, tex_v / tex_w));
                 }
 
                 t += t_step;
@@ -469,16 +480,19 @@ void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
     dz1 = p2.z  - p1.z;
     du1 = uv2.x - uv1.x;
     dv1 = uv2.y - uv1.y;
+    dw1 = uv2.z - uv1.z;
 
     dz1_step = 0.0f;
     du1_step = 0.0f;
     dv1_step = 0.0f;
+    dw1_step = 0.0f;
 
     if (dy1) {
         dax_step = dx1 / (float_t)abs(dy1);
         dz1_step = dz1 / (float_t)abs(dy1);
         du1_step = du1 / (float_t)abs(dy1);
         dv1_step = dv1 / (float_t)abs(dy1);
+        dw1_step = dw1 / (float_t)abs(dy1);
     }
     if (dy2) {
         dbx_step = dx2 / (float_t)abs(dy2);
@@ -493,10 +507,12 @@ void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
             float_t start_z = p1.z + (float_t)(i - p1n.y) * dz1_step;
             float_t tex_su = uv1.x + (float_t)(i - p1n.y) * du1_step;
             float_t tex_sv = uv1.y + (float_t)(i - p1n.y) * dv1_step;
+            float_t tex_sw = uv1.z + (float_t)(i - p1n.y) * dw1_step;
 
             float_t end_z = p0.z + (float_t)(i - p0n.y) * dz2_step;
             float_t tex_eu = uv0.x + (float_t)(i - p0n.y) * du2_step;
             float_t tex_ev = uv0.y + (float_t)(i - p0n.y) * dv2_step;
+            float_t tex_ew = uv0.z + (float_t)(i - p0n.y) * dw2_step;
 
             if (ax > bx) {
                 int16_t temp = ax;
@@ -509,11 +525,13 @@ void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
 
                 _swap_var_f(&tex_su, &tex_eu);
                 _swap_var_f(&tex_sv, &tex_ev);
+                _swap_var_f(&tex_sw, &tex_ew);
             }
 
             z = start_z;
             tex_u = tex_su;
             tex_v = tex_sv;
+            tex_w = tex_sw;
 
             float_t t_step = 1.0f / ((float_t)(bx - ax));
             float_t t = 0.0f;
@@ -523,10 +541,11 @@ void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
                 z = (1.0f - t) * start_z + t * end_z;
                 tex_u = (1.0f - t) * tex_su + t * tex_eu;
                 tex_v = (1.0f - t) * tex_sv + t * tex_ev;
+                tex_w = (1.0f - t) * tex_sw + t * tex_ew;
 
                 if (z < buffer->z_buffer[j + i * buffer->width]) {
                     buffer->z_buffer[j + i * buffer->width] = z;
-                    put_pixel(j, i, buffer, sample_color(tex, tex_u, tex_v));
+                    put_pixel(j, i, buffer, sample_color(tex, tex_u / tex_w, tex_v / tex_w));
                 }
 
                 t += t_step;
@@ -541,10 +560,10 @@ void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
 uint8_t triangle_clip_plane(vec3_f plane_p, vec3_f plane_n, triangle_d in_tri, triangle_d* out_tri1, triangle_d* out_tri2) {
     plane_n = normalize(plane_n);
 
-    vec3_f* inside_points[3] ; uint8_t inside_point_count = 0;
-    vec2_f* inside_points_tex[3] ; uint8_t inside_point_count_tex = 0;
-    vec3_f* outside_points[3] ; uint8_t outside_point_count = 0;
-    vec2_f* outside_points_tex[3] ; uint8_t outside_point_count_tex = 0;
+    vec3_f* inside_points[3] ;      uint8_t inside_point_count = 0;
+    vec3_f* inside_points_tex[3] ;  uint8_t inside_point_count_tex = 0;
+    vec3_f* outside_points[3] ;     uint8_t outside_point_count = 0;
+    vec3_f* outside_points_tex[3] ; uint8_t outside_point_count_tex = 0;
 
     if (dist_point_plane(in_tri.p[0], plane_p, plane_n) >= 0.0f) {
         inside_points[inside_point_count++] = &in_tri.p[0];
@@ -589,10 +608,12 @@ uint8_t triangle_clip_plane(vec3_f plane_p, vec3_f plane_n, triangle_d in_tri, t
         out_tri1->p[1]   = vector_intersect_plane(plane_p, plane_n, *inside_points[0], *outside_points[0], &t);
         out_tri1->t[1].x = inside_points_tex[0]->x + t * (outside_points_tex[0]->x - inside_points_tex[0]->x);
         out_tri1->t[1].y = inside_points_tex[0]->y + t * (outside_points_tex[0]->y - inside_points_tex[0]->y);
+        out_tri1->t[1].z = inside_points_tex[0]->z + t * (outside_points_tex[0]->z - inside_points_tex[0]->z);
 
         out_tri1->p[2] = vector_intersect_plane(plane_p, plane_n, *inside_points[0], *outside_points[1], &t);
         out_tri1->t[2].x = inside_points_tex[0]->x + t * (outside_points_tex[1]->x - inside_points_tex[0]->x);
         out_tri1->t[2].y = inside_points_tex[0]->y + t * (outside_points_tex[1]->y - inside_points_tex[0]->y);
+        out_tri1->t[2].z = inside_points_tex[0]->z + t * (outside_points_tex[1]->z - inside_points_tex[0]->z);
 
         return 1;
     }
@@ -609,6 +630,7 @@ uint8_t triangle_clip_plane(vec3_f plane_p, vec3_f plane_n, triangle_d in_tri, t
         out_tri1->p[2] = vector_intersect_plane(plane_p, plane_n, *inside_points[1], *outside_points[0], &t);
         out_tri1->t[2].x = inside_points_tex[1]->x + t * (outside_points_tex[0]->x - inside_points_tex[1]->x);
         out_tri1->t[2].y = inside_points_tex[1]->y + t * (outside_points_tex[0]->y - inside_points_tex[1]->y);
+        out_tri1->t[2].z = inside_points_tex[1]->z + t * (outside_points_tex[0]->z - inside_points_tex[1]->z);
 
         out_tri2->p[0] = *inside_points[0];
         out_tri2->t[0] = *inside_points_tex[0];
@@ -617,6 +639,7 @@ uint8_t triangle_clip_plane(vec3_f plane_p, vec3_f plane_n, triangle_d in_tri, t
         out_tri2->p[2] = vector_intersect_plane(plane_p, plane_n, *inside_points[0], *outside_points[0], &t);
         out_tri2->t[2].x = inside_points_tex[0]->x + t * (outside_points_tex[0]->x - inside_points_tex[0]->x);
         out_tri2->t[2].y = inside_points_tex[0]->y + t * (outside_points_tex[0]->y - inside_points_tex[0]->y);
+        out_tri2->t[2].z = inside_points_tex[0]->z + t * (outside_points_tex[0]->z - inside_points_tex[0]->z);
 
         return 2;
     }
@@ -854,13 +877,13 @@ void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f
     tri[1].p[2] = (vec3_f){-1.0, -1.0,  1.0};
     tri[1].color = BLUE;
 
-    tri[0].t[0] = (vec2_f){0.0, 1.0};
-    tri[0].t[1] = (vec2_f){1.0, 1.0};
-    tri[0].t[2] = (vec2_f){1.0, 0.0};
+    tri[0].t[0] = (vec3_f){0.0, 1.0, 1.0f};
+    tri[0].t[1] = (vec3_f){1.0, 1.0, 1.0f};
+    tri[0].t[2] = (vec3_f){1.0, 0.0, 1.0f};
 
-    tri[1].t[0] = (vec2_f){0.0, 1.0};
-    tri[1].t[1] = (vec2_f){1.0, 0.0};
-    tri[1].t[2] = (vec2_f){0.0, 0.0};
+    tri[1].t[0] = (vec3_f){0.0, 1.0, 1.0f};
+    tri[1].t[1] = (vec3_f){1.0, 0.0, 1.0f};
+    tri[1].t[2] = (vec3_f){0.0, 0.0, 1.0f};
 
     /* Back (-Z) */
     tri[2].p[0] = (vec3_f){ 1.0,  1.0, -1.0};
@@ -873,13 +896,13 @@ void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f
     tri[3].p[2] = (vec3_f){ 1.0, -1.0, -1.0};
     tri[3].color = RED;
 
-    tri[2].t[0] = (vec2_f){1.0, 1.0};
-    tri[2].t[1] = (vec2_f){0.0, 1.0};
-    tri[2].t[2] = (vec2_f){0.0, 0.0};
+    tri[2].t[0] = (vec3_f){1.0, 1.0, 1.0f};
+    tri[2].t[1] = (vec3_f){0.0, 1.0, 1.0f};
+    tri[2].t[2] = (vec3_f){0.0, 0.0, 1.0f};
 
-    tri[3].t[0] = (vec2_f){1.0, 1.0};
-    tri[3].t[1] = (vec2_f){0.0, 0.0};
-    tri[3].t[2] = (vec2_f){1.0, 0.0};
+    tri[3].t[0] = (vec3_f){1.0, 1.0, 1.0f};
+    tri[3].t[1] = (vec3_f){0.0, 0.0, 1.0f};
+    tri[3].t[2] = (vec3_f){1.0, 0.0, 1.0f};
 
     /* Top (+Y) */
     tri[4].p[0] = (vec3_f){-1.0,  1.0, -1.0};
@@ -892,13 +915,13 @@ void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f
     tri[5].p[2] = (vec3_f){-1.0,  1.0,  1.0};
     tri[5].color = PURPLE;
 
-    tri[4].t[0] = (vec2_f){0.0, 0.0};
-    tri[4].t[1] = (vec2_f){1.0, 0.0};
-    tri[4].t[2] = (vec2_f){1.0, 1.0};
+    tri[4].t[0] = (vec3_f){0.0, 0.0, 1.0f};
+    tri[4].t[1] = (vec3_f){1.0, 0.0, 1.0f};
+    tri[4].t[2] = (vec3_f){1.0, 1.0, 1.0f};
 
-    tri[5].t[0] = (vec2_f){0.0, 0.0};
-    tri[5].t[1] = (vec2_f){1.0, 1.0};
-    tri[5].t[2] = (vec2_f){0.0, 1.0};
+    tri[5].t[0] = (vec3_f){0.0, 0.0, 1.0f};
+    tri[5].t[1] = (vec3_f){1.0, 1.0, 1.0f};
+    tri[5].t[2] = (vec3_f){0.0, 1.0, 1.0f};
 
     /* Bottom (-Y) */
     tri[6].p[0] = (vec3_f){-1.0, -1.0, -1.0};
@@ -911,13 +934,13 @@ void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f
     tri[7].p[2] = (vec3_f){ 1.0, -1.0,  1.0};
     tri[7].color = WHITE;
 
-    tri[6].t[0] = (vec2_f){0.0, 0.0};
-    tri[6].t[1] = (vec2_f){1.0, 1.0};
-    tri[6].t[2] = (vec2_f){1.0, 0.0};
+    tri[6].t[0] = (vec3_f){0.0, 0.0, 1.0f};
+    tri[6].t[1] = (vec3_f){1.0, 1.0, 1.0f};
+    tri[6].t[2] = (vec3_f){1.0, 0.0, 1.0f};
 
-    tri[7].t[0] = (vec2_f){0.0, 0.0};
-    tri[7].t[1] = (vec2_f){0.0, 1.0};
-    tri[7].t[2] = (vec2_f){1.0, 1.0};
+    tri[7].t[0] = (vec3_f){0.0, 0.0, 1.0f};
+    tri[7].t[1] = (vec3_f){0.0, 1.0, 1.0f};
+    tri[7].t[2] = (vec3_f){1.0, 1.0, 1.0f};
 
     /* Right (+X) */
     tri[8].p[0] = (vec3_f){ 1.0,  1.0,  1.0};
@@ -930,13 +953,13 @@ void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f
     tri[9].p[2] = (vec3_f){ 1.0, -1.0,  1.0};
     tri[9].color = GOLD;
 
-    tri[8].t[0] = (vec2_f){0.0, 1.0};
-    tri[8].t[1] = (vec2_f){1.0, 1.0};
-    tri[8].t[2] = (vec2_f){1.0, 0.0};
+    tri[8].t[0] = (vec3_f){0.0, 1.0, 1.0f};
+    tri[8].t[1] = (vec3_f){1.0, 1.0, 1.0f};
+    tri[8].t[2] = (vec3_f){1.0, 0.0, 1.0f};
 
-    tri[9].t[0] = (vec2_f){0.0, 1.0};
-    tri[9].t[1] = (vec2_f){1.0, 0.0};
-    tri[9].t[2] = (vec2_f){0.0, 0.0};
+    tri[9].t[0] = (vec3_f){0.0, 1.0, 1.0f};
+    tri[9].t[1] = (vec3_f){1.0, 0.0, 1.0f};
+    tri[9].t[2] = (vec3_f){0.0, 0.0, 1.0f};
 
     /* Left (-X) */
     tri[10].p[0] = (vec3_f){-1.0,  1.0, -1.0};
@@ -949,13 +972,13 @@ void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f
     tri[11].p[2] = (vec3_f){-1.0, -1.0, -1.0};
     tri[11].color = GREEN;
 
-    tri[10].t[0] = (vec2_f){1.0, 1.0};
-    tri[10].t[1] = (vec2_f){0.0, 1.0};
-    tri[10].t[2] = (vec2_f){0.0, 0.0};
+    tri[10].t[0] = (vec3_f){1.0, 1.0, 1.0f};
+    tri[10].t[1] = (vec3_f){0.0, 1.0, 1.0f};
+    tri[10].t[2] = (vec3_f){0.0, 0.0, 1.0f};
 
-    tri[11].t[0] = (vec2_f){1.0, 1.0};
-    tri[11].t[1] = (vec2_f){0.0, 0.0};
-    tri[11].t[2] = (vec2_f){1.0, 0.0};
+    tri[11].t[0] = (vec3_f){1.0, 1.0, 1.0f};
+    tri[11].t[1] = (vec3_f){0.0, 0.0, 1.0f};
+    tri[11].t[2] = (vec3_f){1.0, 0.0, 1.0f};
 
     vec3_f up = {0.0f, 1.0f, 0.0f};
 
@@ -1021,12 +1044,20 @@ void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f
 
             for (uint8_t i = 0; i < num_clipped; i++) {
 
-                vec3_f proj_point_a = to_cartesian_coords(multiply_vec4_mat4
-                                                ((vec4_f){clipped[i].p[0].x, clipped[i].p[0].y, clipped[i].p[0].z, 1.0f}, proj));
-                vec3_f proj_point_b = to_cartesian_coords(multiply_vec4_mat4
-                                                ((vec4_f){clipped[i].p[1].x, clipped[i].p[1].y, clipped[i].p[1].z, 1.0f}, proj));
-                vec3_f proj_point_c = to_cartesian_coords(multiply_vec4_mat4
-                                                ((vec4_f){clipped[i].p[2].x, clipped[i].p[2].y, clipped[i].p[2].z, 1.0f}, proj));
+                // vec3_f proj_point_a = to_cartesian_coords(multiply_vec4_mat4
+                //                                 ((vec4_f){clipped[i].p[0].x, clipped[i].p[0].y, clipped[i].p[0].z, 1.0f}, proj));
+                // vec3_f proj_point_b = to_cartesian_coords(multiply_vec4_mat4
+                //                                 ((vec4_f){clipped[i].p[1].x, clipped[i].p[1].y, clipped[i].p[1].z, 1.0f}, proj));
+                // vec3_f proj_point_c = to_cartesian_coords(multiply_vec4_mat4
+                //                                 ((vec4_f){clipped[i].p[2].x, clipped[i].p[2].y, clipped[i].p[2].z, 1.0f}, proj));
+
+                vec4_f proj_point_1 = multiply_vec4_mat4((vec4_f){clipped[i].p[0].x, clipped[i].p[0].y, clipped[i].p[0].z, 1.0f}, proj);
+                vec4_f proj_point_2 = multiply_vec4_mat4((vec4_f){clipped[i].p[1].x, clipped[i].p[1].y, clipped[i].p[1].z, 1.0f}, proj);
+                vec4_f proj_point_3 = multiply_vec4_mat4((vec4_f){clipped[i].p[2].x, clipped[i].p[2].y, clipped[i].p[2].z, 1.0f}, proj);
+
+                vec3_f proj_point_a = to_cartesian_coords(proj_point_1);
+                vec3_f proj_point_b = to_cartesian_coords(proj_point_2);
+                vec3_f proj_point_c = to_cartesian_coords(proj_point_3);
 
                 triangle_d new = {0.0f};
                 new.p[0] = proj_point_a;
@@ -1035,6 +1066,19 @@ void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f
                 new.t[0] = clipped[i].t[0];
                 new.t[1] = clipped[i].t[1];
                 new.t[2] = clipped[i].t[2];
+
+                new.t[0].x = new.t[0].x / proj_point_1.w;
+                new.t[0].y = new.t[0].y / proj_point_1.w;
+                new.t[0].z = 1.0f / proj_point_1.w;
+
+                new.t[1].x = new.t[1].x / proj_point_2.w;
+                new.t[1].y = new.t[1].y / proj_point_2.w;
+                new.t[1].z = 1.0f / proj_point_2.w;
+
+                new.t[2].x = new.t[2].x / proj_point_3.w;
+                new.t[2].y = new.t[2].y / proj_point_3.w;
+                new.t[2].z = 1.0f / proj_point_3.w;
+
                 new.color = to_clip.color;
 
                 tri_to_raster[tri_count++] = new;
