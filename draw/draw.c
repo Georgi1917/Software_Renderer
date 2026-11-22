@@ -356,6 +356,12 @@ void draw_triangle_tex(vec3_f p0, vec3_f p1, vec3_f p2,
                        vec3_f uv0, vec3_f uv1, vec3_f uv2, 
                        screen_buffer* buffer, texture_t* tex)
 {
+
+    if (tex == NULL) {
+        draw_triangle_depth(p0, p1, p2, GRAY, buffer);
+        return;
+    }
+
     vec2_i p0n = _denormalize_point_coords((vec2_f){p0.x, p0.y}, buffer->width, buffer->height);
     vec2_i p1n = _denormalize_point_coords((vec2_f){p1.x, p1.y}, buffer->width, buffer->height);
     vec2_i p2n = _denormalize_point_coords((vec2_f){p2.x, p2.y}, buffer->width, buffer->height);
