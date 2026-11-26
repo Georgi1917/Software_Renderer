@@ -12,6 +12,7 @@
 typedef struct {
     vec3_f pos;
     vec3_f nor;
+    vec3_f tex;
 } vertex_t;
 
 typedef struct {

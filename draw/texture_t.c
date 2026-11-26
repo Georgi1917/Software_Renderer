@@ -1,10 +1,12 @@
 #include "texture_t.h"
+#include <stdbool.h>
 
 texture_t* load_texture(const char* filepath) {
     int num_channels = 0;
     int width = 0, height = 0;
     texture_t* tex = malloc(sizeof(texture_t));
 
+    stbi_set_flip_vertically_on_load(true);
     uint8_t* p_data = stbi_load(filepath, &width, &height, &num_channels, 3);
 
     if (p_data) {
@@ -37,7 +39,7 @@ pixel_data sample_color(texture_t* tex, float_t x, float_t y) {
         conv_y--;
     }
 
-    if (tex->channels == 3) {
+    if (tex->channels == 3 || tex->channels == 4) {
         col.r = tex->data[3 * (conv_x + conv_y * tex->width) + 0];
         col.g = tex->data[3 * (conv_x + conv_y * tex->width) + 1];
         col.b = tex->data[3 * (conv_x + conv_y * tex->width) + 2];

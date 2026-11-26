@@ -51,6 +51,10 @@ mesh_t* load_mesh(const char* filepath) {
     uint32_t ver_idx = 0;
     uint32_t ind_idx = 0;
 
+    if (scene->mNumMeshes > 1) {
+        printf("Mesh Loader Warning! Current version supports models with only a single mesh!\n");
+    }
+
     for (uint32_t i = 0; i < scene->mNumMeshes; i++) {
         const struct aiMesh* mesh = scene->mMeshes[i];
 
@@ -65,6 +69,13 @@ mesh_t* load_mesh(const char* filepath) {
             }
             else {
                 vec.nor = (vec3_f){0.0f, 0.0f, 0.0f};
+            }
+            
+            if (mesh->mTextureCoords) {
+                vec.tex = (vec3_f){mesh->mTextureCoords[0][j].x, mesh->mTextureCoords[0][j].y, 1.0f};
+            }
+            else {
+                vec.tex = (vec3_f){0.0f, 0.0f, 1.0f};
             }
 
             mesh_t->vertices[ver_idx++] = vec;
