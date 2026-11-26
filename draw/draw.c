@@ -1166,12 +1166,12 @@ void draw_mesh(screen_buffer* buffer, mesh_t* mesh, float_t dt, vec3_f trans, ma
             multiply_vec4_mat4((vec4_f){point_c.x, point_c.y, point_c.z, 1.0f}, trans_mat)
         );
 
-        vec3_f normal = a.nor;
+        vec3_f normal = calculate_normal(trans_point_a, trans_point_b, trans_point_c);
 
         float_t cam_dot = calculate_dot_product(
             normalize(sub_vectors(trans_point_a, camera_pos)), normal);
 
-        if (cam_dot < 0.0f) {
+        if (cam_dot > 0.0f) {
 
             vec3_f view_point_a = to_cartesian_coords(multiply_vec4_mat4
                                             ((vec4_f){trans_point_a.x, trans_point_a.y, trans_point_a.z, 1.0f}, view_mat));
@@ -1310,12 +1310,12 @@ void draw_mesh_tex(screen_buffer* buffer, mesh_t* mesh, texture_t* tex, vec3_f t
             multiply_vec4_mat4((vec4_f){point_c.x, point_c.y, point_c.z, 1.0f}, trans_mat)
         );
 
-        vec3_f normal = a.nor;
+        vec3_f normal = calculate_normal(trans_point_a, trans_point_b, trans_point_c);
 
         float_t cam_dot = calculate_dot_product(
             normalize(sub_vectors(trans_point_a, camera_pos)), normal);
 
-        if (cam_dot < 0.0f) {
+        if (cam_dot > 0.0f) {
 
             vec3_f view_point_a = to_cartesian_coords(multiply_vec4_mat4
                                             ((vec4_f){trans_point_a.x, trans_point_a.y, trans_point_a.z, 1.0f}, view_mat));
