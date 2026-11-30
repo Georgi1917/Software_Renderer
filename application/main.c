@@ -13,6 +13,7 @@
 #include "texture_t.h"
 #include "colors.h"
 #include "struct_utils.h"
+#include "editor.h"
 
 float_t get_time() {
     return (float_t)SDL_GetTicks() / 1000.0f + (float_t)SDL_GetTicksNS() * 1e-9;
@@ -21,6 +22,7 @@ float_t get_time() {
 int main(void)
 {
     screen_buffer *back_buffer = init_screen_buffer(800, 800);
+    editor_t editor = init_editor();
 
     if (back_buffer == NULL) {
         fprintf(stderr, "Could not create screen buffer\n");
@@ -90,10 +92,8 @@ int main(void)
     float_t f_pitch = 0.0f;
 
     float_t prev = get_time();
-    //texture_t* tex = load_texture("assets/diamond_ore.jpg");
-    texture_t* tex_two = load_texture("assets/Diffuse.png");
-    //mesh_t* mesh = load_mesh("assets/teapot.obj");
-    mesh_t* mesh_two = load_mesh("assets/Drawer.obj");
+    texture_t* tex = load_texture("assets/diamond_ore.jpg");
+    mesh_t* mesh = load_mesh("assets/Drawer.obj");
 
     while (running) {
 
@@ -201,10 +201,9 @@ int main(void)
         clear_buffer(DARKGRAY, back_buffer);
 
         draw_cube(back_buffer, dt, (vec3_f){-6.0f, 0.0f, 5.0f}, proj, camera, camera_front);
-        draw_cube_tex(back_buffer, NULL, (vec3_f){6.0f, 0.0f, 5.0f}, proj, camera, camera_front);
-        //draw_cube_tex(back_buffer, tex, (vec3_f){0.0f, 0.0f, 10.0f}, proj, camera, camera_front);
-        //draw_mesh(back_buffer, mesh_two, dt, (vec3_f){0.0f, -1.0f, 5.0f}, proj, camera, camera_front, WHITE);
-        draw_mesh_tex(back_buffer, mesh_two, tex_two, (vec3_f){0.0f, -1.0f, 5.0f}, proj, camera, camera_front);
+        draw_cube(back_buffer, dt, (vec3_f){6.0f, 0.0f, 5.0f}, proj, camera, camera_front);
+        draw_cube_tex(back_buffer, tex, (vec3_f){0.0f, 0.0f, 10.0f}, proj, camera, camera_front);
+        //draw_mesh(back_buffer, mesh, dt, (vec3_f){0.0f, 0.0f, 20.0f}, proj, camera, camera_front, WHITE);
         printf("Time : %f\r", dt);
 
         if (!SDL_UpdateTexture(
@@ -229,10 +228,7 @@ int main(void)
     SDL_DestroyWindow(window);
     SDL_Quit();
 
-    // free_mesh(mesh);
-    // free_texture(tex);
-    free_mesh(mesh_two);
-    free_texture(tex_two);
+    free_texture(tex);
     free_screen_buffer(back_buffer);
 
     return 0;

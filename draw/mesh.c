@@ -97,6 +97,8 @@ mesh_t* load_mesh(const char* filepath) {
 
     }
 
+    aiReleaseImport(scene);
+
     return mesh_t;
 
 }
