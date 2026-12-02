@@ -24,6 +24,9 @@ typedef struct {
 } mesh_t;
 
 mesh_t* load_mesh(const char* filepath);
+mesh_t* load_mesh_from_vertices(vertex_t vertices[], uint32_t indices[], 
+                                uint32_t vertex_count, uint32_t index_count);
+
 void free_mesh(mesh_t* mesh);
 
 #endif // __MESH__

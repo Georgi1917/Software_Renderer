@@ -103,6 +103,30 @@ mesh_t* load_mesh(const char* filepath) {
 
 }
 
+mesh_t* load_mesh_from_vertices(vertex_t vertices[], uint32_t indices[], 
+                                uint32_t vertex_count, uint32_t index_count)
+{
+
+    mesh_t* mesh = calloc(1, sizeof(mesh_t));
+
+    mesh->vertex_count = vertex_count;
+    mesh->index_count = index_count;
+
+    mesh->vertices = malloc(sizeof(vertex_t) * vertex_count);
+    mesh->indices  = malloc(sizeof(uint32_t) * index_count);
+
+    for (uint32_t i = 0; i < mesh->vertex_count; i++) {
+        mesh->vertices[i] = vertices[i];
+    }
+
+    for (uint32_t i = 0; i < mesh->index_count; i++) {
+        mesh->indices[i] = indices[i];
+    }
+
+    return mesh;
+
+}
+
 void free_mesh(mesh_t* mesh) {
     free(mesh->vertices);
     free(mesh->indices);

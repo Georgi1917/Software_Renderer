@@ -23,6 +23,7 @@ int main(void)
 {
     screen_buffer *back_buffer = init_screen_buffer(800, 800);
     editor_t editor = init_editor();
+    bool editor_mode = true;
 
     if (back_buffer == NULL) {
         fprintf(stderr, "Could not create screen buffer\n");
@@ -94,6 +95,10 @@ int main(void)
     float_t prev = get_time();
     texture_t* tex = load_texture("assets/diamond_ore.jpg");
     mesh_t* mesh = load_mesh("assets/Drawer.obj");
+    mesh_t* mesh_two = load_mesh("assets/teapot.obj");
+
+    editor_add_mesh(&editor, *mesh);
+    editor_add_mesh(&editor, *mesh_two);
 
     while (running) {
 
@@ -198,12 +203,27 @@ int main(void)
             }
         }
 
+        static bool is_key_pressed_last_frame = false;
+        bool is_key_pressed = keys[SDL_SCANCODE_E];
+
+        if (is_key_pressed && !is_key_pressed_last_frame) {
+            editor_mode = editor_mode ? false : true;
+        }
+
+        is_key_pressed_last_frame = is_key_pressed;
+
         clear_buffer(DARKGRAY, back_buffer);
 
-        draw_cube(back_buffer, dt, (vec3_f){-6.0f, 0.0f, 5.0f}, proj, camera, camera_front);
-        draw_cube(back_buffer, dt, (vec3_f){6.0f, 0.0f, 5.0f}, proj, camera, camera_front);
-        draw_cube_tex(back_buffer, tex, (vec3_f){0.0f, 0.0f, 10.0f}, proj, camera, camera_front);
-        //draw_mesh(back_buffer, mesh, dt, (vec3_f){0.0f, 0.0f, 20.0f}, proj, camera, camera_front, WHITE);
+        if (!editor_mode) {
+            draw_cube(back_buffer, dt, (vec3_f){-6.0f, 0.0f, 5.0f}, proj, camera, camera_front);
+            draw_cube(back_buffer, dt, (vec3_f){6.0f, 0.0f, 5.0f}, proj, camera, camera_front);
+            draw_cube_tex(back_buffer, tex, (vec3_f){0.0f, 0.0f, 10.0f}, proj, camera, camera_front);
+            //draw_mesh(back_buffer, mesh, dt, (vec3_f){0.0f, 0.0f, 20.0f}, proj, camera, camera_front, WHITE);
+        }
+        else {
+            update_editor(editor, back_buffer, camera, camera_front, proj);
+        }
+
         printf("Time : %f\r", dt);
 
         if (!SDL_UpdateTexture(
