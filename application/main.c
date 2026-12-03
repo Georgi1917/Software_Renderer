@@ -22,8 +22,8 @@ float_t get_time() {
 int main(void)
 {
     screen_buffer *back_buffer = init_screen_buffer(800, 800);
-    editor_t editor = init_editor();
-    bool editor_mode = true;
+    editor_t* editor = init_editor();
+    bool editor_mode = false;
 
     if (back_buffer == NULL) {
         fprintf(stderr, "Could not create screen buffer\n");
@@ -94,11 +94,21 @@ int main(void)
 
     float_t prev = get_time();
     texture_t* tex = load_texture("assets/diamond_ore.jpg");
-    mesh_t* mesh = load_mesh("assets/Drawer.obj");
-    mesh_t* mesh_two = load_mesh("assets/teapot.obj");
+    // mesh_t* mesh = load_mesh("assets/Drawer.obj");
+    // mesh_t* mesh_two = load_mesh("assets/teapot.obj");
 
-    editor_add_mesh(&editor, *mesh);
-    editor_add_mesh(&editor, *mesh_two);
+    brush_face_t b_faces[] = {
+        (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 10},
+        (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 10},
+        (brush_face_t){(vec3_f){0.0f, 1.0f, 0.0f}, 10},
+        (brush_face_t){(vec3_f){1.0f, -1.0f, 0.0f}, 10},
+        (brush_face_t){(vec3_f){1.0f, 0.0f, 1.0f}, 10},
+        (brush_face_t){(vec3_f){1.0f, 0.0f, -1.0f}, 10},
+    };
+
+    // editor_add_mesh(&editor, *mesh);
+    // editor_add_mesh(&editor, *mesh_two);
+    editor_add_brush(editor, b_faces, 6);
 
     while (running) {
 
@@ -221,7 +231,7 @@ int main(void)
             //draw_mesh(back_buffer, mesh, dt, (vec3_f){0.0f, 0.0f, 20.0f}, proj, camera, camera_front, WHITE);
         }
         else {
-            update_editor(editor, back_buffer, camera, camera_front, proj);
+            //update_editor(editor, back_buffer, camera, camera_front, proj);
         }
 
         printf("Time : %f\r", dt);

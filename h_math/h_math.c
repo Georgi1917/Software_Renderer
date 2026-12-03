@@ -61,6 +61,16 @@ vec3_f mul_vector(vec3_f a, float_t b) {
     return ret;
 }
 
+vec3_f div_vector(vec3_f a, float_t b) {
+    vec3_f ret = {0};
+
+    ret.x = a.x / b;
+    ret.y = a.y / b;
+    ret.z = a.z / b;
+
+    return ret;
+}
+
 vec3_f vector_intersect_plane(vec3_f plane_p, vec3_f plane_n, vec3_f line_start, vec3_f line_end, float_t* t) {
     plane_n = normalize(plane_n);
     
