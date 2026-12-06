@@ -43,7 +43,38 @@ bool is_point_inside_brush(const brush_t brush, const vec3_f point) {
 
 }
 
+void _generate_face_vertices(brush_t* brush, vertex_t vertices[], uint16_t count_vertices) {
+    vertex_t vertices_to_sort[TOTAL_NUMBER_VERTICES] = {0.0f};
+    uint16_t curr_vertices = 0;
+
+    for (uint16_t i = 0; i < brush->curr_num_b_faces; i++) {
+        plane_t plane = brush->b_faces[i].p;
+
+        for (uint16_t j = 0; j < count_vertices; j++) {
+            vertex_t ver = vertices[j];
+
+            float_t distance = calculate_dot_product(plane.normal, ver.pos) - plane.distance;
+
+            if (fabs(distance) < EPSILON) {
+                vertices_to_sort[curr_vertices++] = ver;
+            }
+
+        }
+
+    }
+
+    printf("TO SORT : \n");
+
+    for (uint16_t i = 0; i < curr_vertices; i++) {
+        printf("Ver to sort %d : %f %f %f\n", i, vertices_to_sort[i].pos.x, vertices_to_sort[i].pos.y, vertices_to_sort[i].pos.z);
+    }
+
+}
+
 void _generate_brush_vertices(brush_t* brush) {
+
+    vertex_t vertices[TOTAL_NUMBER_VERTICES] = {0.0f};
+    uint16_t curr_vertices = 0;
 
     for (uint16_t i = 0; i < brush->curr_num_b_faces; i++) {
 
@@ -62,12 +93,22 @@ void _generate_brush_vertices(brush_t* brush) {
                 if (!is_point_inside_brush(*brush, point)) {
                     continue;
                 }
+
+                vertices[curr_vertices++] = (vertex_t){point, (vec3_f){0.0f, 0.0f, 0.0f}, (vec3_f){0.0f, 0.0f, 0.0f}};
+
                 printf("Point %d %d %d : %f %f %f\n", i, j, k, point.x, point.y, point.z);
 
             }
         }
 
     }
+
+    for (uint16_t i = 0; i < curr_vertices; i++) {
+        printf("Vertex %d : %f %f %f\n", i, vertices[i].pos.x, vertices[i].pos.y, vertices[i].pos.z);
+    }
+
+    _generate_face_vertices(brush, vertices, curr_vertices);
+
 }
 
 editor_t* init_editor() {

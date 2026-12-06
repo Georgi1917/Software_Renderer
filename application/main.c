@@ -101,9 +101,9 @@ int main(void)
         (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 10},
         (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 10},
         (brush_face_t){(vec3_f){0.0f, 1.0f, 0.0f}, 10},
-        (brush_face_t){(vec3_f){1.0f, -1.0f, 0.0f}, 10},
-        (brush_face_t){(vec3_f){1.0f, 0.0f, 1.0f}, 10},
-        (brush_face_t){(vec3_f){1.0f, 0.0f, -1.0f}, 10},
+        (brush_face_t){(vec3_f){0.0f, -1.0f, 0.0f}, 10},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, 1.0f}, 10},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, -1.0f}, 10},
     };
 
     // editor_add_mesh(&editor, *mesh);
