@@ -98,13 +98,17 @@ int main(void)
     // mesh_t* mesh_two = load_mesh("assets/teapot.obj");
 
     brush_face_t b_faces[] = {
-        (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 10},
-        (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 10},
-        (brush_face_t){(vec3_f){0.0f, 1.0f, 0.0f}, 10},
-        (brush_face_t){(vec3_f){0.0f, -1.0f, 0.0f}, 10},
-        (brush_face_t){(vec3_f){0.0f, 0.0f, 1.0f}, 10},
-        (brush_face_t){(vec3_f){0.0f, 0.0f, -1.0f}, 10},
+        (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
+        (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 1.0f, 0.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, -1.0f, 0.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, 1.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, -1.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
     };
+
+    // printf("Brush Face 0 : %f %f %f %f | col : %d %d %d\n", 
+    //     b_faces[0].p.normal.x, b_faces[0].p.normal.y, b_faces[0].p.normal.z, 
+    //     b_faces[0].p.distance, b_faces[0].color.r, b_faces[0].color.g, b_faces[0].color.b);
 
     // editor_add_mesh(&editor, *mesh);
     // editor_add_mesh(&editor, *mesh_two);
@@ -231,7 +235,7 @@ int main(void)
             //draw_mesh(back_buffer, mesh, dt, (vec3_f){0.0f, 0.0f, 20.0f}, proj, camera, camera_front, WHITE);
         }
         else {
-            //update_editor(editor, back_buffer, camera, camera_front, proj);
+            update_editor(editor, back_buffer, camera, camera_front, proj);
         }
 
         printf("Time : %f\r", dt);

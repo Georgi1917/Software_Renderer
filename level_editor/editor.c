@@ -84,7 +84,7 @@ void _sort_vertices_around_plane(vertex_t vertices[], uint8_t vertex_count, plan
             float_t angle_b = atan2f(calculate_dot_product(db, v), calculate_dot_product(db, u));
 
             if (angle_a < angle_b) {
-                vertex_t temp = vertices[j + 1];
+                vertex_t temp = vertices[j];
                 vertices[j] = vertices[j + 1];
                 vertices[j + 1] = temp;
             }
@@ -95,9 +95,32 @@ void _sort_vertices_around_plane(vertex_t vertices[], uint8_t vertex_count, plan
 
 }
 
+void _add_face_ver_to_brush(brush_t* brush, vertex_t face_ver[], uint16_t count_vertices, uint8_t face_idx) {
+
+    brush_face_t face = brush->b_faces[face_idx];
+
+    for (uint8_t f = 0; f < count_vertices; f++) {
+
+        uint8_t ver_idx = brush->curr_num_vertices;
+
+        brush->vertices[ver_idx] = face_ver[f];
+        face.ver_indices[face.curr_idx++] = ver_idx;
+
+        brush->curr_num_vertices++;
+
+    }
+
+    for (uint8_t i = 1; i < count_vertices - 1; i++) {
+
+        brush->faces[brush->curr_num_faces++] = face.ver_indices[0];
+        brush->faces[brush->curr_num_faces++] = face.ver_indices[i];
+        brush->faces[brush->curr_num_faces++] = face.ver_indices[i + 1];
+
+    }
+
+}
+
 void _generate_face_vertices(brush_t* brush, vertex_t vertices[], uint16_t count_vertices) {
-    vertex_t vertices_to_sort[TOTAL_NUMBER_VERTICES] = {0.0f};
-    uint16_t curr_vertices = 0;
 
     for (uint16_t i = 0; i < brush->curr_num_b_faces; i++) {
         plane_t plane = brush->b_faces[i].p;
@@ -110,7 +133,6 @@ void _generate_face_vertices(brush_t* brush, vertex_t vertices[], uint16_t count
             float_t distance = calculate_dot_product(plane.normal, ver.pos) - plane.distance;
 
             if (fabs(distance) < EPSILON) {
-                //vertices_to_sort[curr_vertices++] = ver;
                 plane_vertices[curr_plane_vertex++] = ver;
                 if (curr_plane_vertex >= TOTAL_NUMBER_PLANE_VERTICES) {
                     perror("Buffer overflow at _generate_face_vertices.\n");
@@ -120,25 +142,14 @@ void _generate_face_vertices(brush_t* brush, vertex_t vertices[], uint16_t count
 
         }
 
-        //_sort_vertices_around_plane(plane_vertices, curr_plane_vertex, plane);
-
-        printf("Plane %d vertices\n", i);
-
-        for (uint8_t j = 0; j < curr_plane_vertex; j++) {
-            printf("Ver : %f %f %f\n", plane_vertices[j].pos.x, plane_vertices[j].pos.y, plane_vertices[j].pos.z);
-        }
+        _sort_vertices_around_plane(plane_vertices, curr_plane_vertex, plane);
+        _add_face_ver_to_brush(brush, plane_vertices, curr_plane_vertex, i);
 
     }
 
-    // printf("TO SORT : \n");
-
-    // for (uint16_t i = 0; i < curr_vertices; i++) {
-    //     printf("Ver to sort %d : %f %f %f\n", i, vertices_to_sort[i].pos.x, vertices_to_sort[i].pos.y, vertices_to_sort[i].pos.z);
-    // }
-
 }
 
-void _generate_brush_vertices(brush_t* brush) {
+void _generate_brush_vertices(editor_t* editor, brush_t* brush) {
 
     vertex_t vertices[TOTAL_NUMBER_VERTICES] = {0.0f};
     uint16_t curr_vertices = 0;
@@ -163,18 +174,27 @@ void _generate_brush_vertices(brush_t* brush) {
 
                 vertices[curr_vertices++] = (vertex_t){point, (vec3_f){0.0f, 0.0f, 0.0f}, (vec3_f){0.0f, 0.0f, 0.0f}};
 
-                printf("Point %d %d %d : %f %f %f\n", i, j, k, point.x, point.y, point.z);
-
             }
         }
 
     }
 
-    for (uint16_t i = 0; i < curr_vertices; i++) {
-        printf("Vertex %d : %f %f %f\n", i, vertices[i].pos.x, vertices[i].pos.y, vertices[i].pos.z);
+    _generate_face_vertices(brush, vertices, curr_vertices);
+
+    printf("Final brush vertices : \n");
+
+    for (uint8_t i = 0; i < brush->curr_num_vertices; i++) {
+        printf("Vertex %d : %f %f %f\n", i, brush->vertices[i].pos.x, brush->vertices[i].pos.y, brush->vertices[i].pos.z);
     }
 
-    _generate_face_vertices(brush, vertices, curr_vertices);
+    printf("Final brush indices : \n");
+
+    for (uint8_t i = 2; i < brush->curr_num_faces; i += 3) {
+        printf("Face : %d %d %d\n", brush->faces[i - 2], brush->faces[i - 1], brush->faces[i]);
+    }
+
+    mesh_t* mesh = load_mesh_from_vertices(brush->vertices, brush->faces, brush->curr_num_vertices, brush->curr_num_faces);
+    editor_add_mesh(editor, *mesh);
 
 }
 
@@ -187,13 +207,12 @@ editor_t* init_editor() {
     return e;
 }
 
-void update_editor(editor_t editor, screen_buffer* buffer, vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj) {
+void update_editor(editor_t* editor, screen_buffer* buffer, vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj) {
 
-    vec3_f trans = {0.0f, 0.0f, 5.0f};
+    vec3_f trans = {0.0f, 0.0f, 0.0f};
 
-    for (uint16_t i = 0; i < editor.curr_num_meshes; i++) {
-        draw_mesh(buffer, &editor.meshes[i], 0.0f, trans, proj, camera_pos, camera_front, WHITE);
-        trans.x += 2.0f;
+    for (uint16_t i = 0; i < editor->curr_num_meshes; i++) {
+        draw_mesh(buffer, &editor->meshes[i], 0.0f, trans, proj, camera_pos, camera_front, WHITE);
     }
 
 }
@@ -225,6 +244,6 @@ bool editor_add_brush(editor_t* editor, brush_face_t faces[], uint16_t face_coun
 
     }
 
-    _generate_brush_vertices(&brush);
+    _generate_brush_vertices(editor, &brush);
 
 }
