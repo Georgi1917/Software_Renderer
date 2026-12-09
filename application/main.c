@@ -94,24 +94,16 @@ int main(void)
 
     float_t prev = get_time();
     texture_t* tex = load_texture("assets/diamond_ore.jpg");
-    // mesh_t* mesh = load_mesh("assets/Drawer.obj");
-    // mesh_t* mesh_two = load_mesh("assets/teapot.obj");
 
     brush_face_t b_faces[] = {
-        (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
-        (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, 1.0f, 0.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, -1.0f, 0.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, 0.0f, 1.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, 0.0f, -1.0f}, 10, (pixel_data){100, 100, 100}, 0, 0},
+        (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 10.0f, (pixel_data){255, 255, 255}, 0, 0},
+        (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 10.0f, (pixel_data){100, 100, 100}, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 1.0f, 0.0f}, 5.0f, (pixel_data){100, 100, 100}, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, -1.0f, 0.0f}, 5.0f, (pixel_data){100, 100, 100}, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, 1.0f}, 10.0f, (pixel_data){100, 100, 100}, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, -1.0f}, 10.0f, (pixel_data){100, 100, 100}, 0, 0},
     };
 
-    // printf("Brush Face 0 : %f %f %f %f | col : %d %d %d\n", 
-    //     b_faces[0].p.normal.x, b_faces[0].p.normal.y, b_faces[0].p.normal.z, 
-    //     b_faces[0].p.distance, b_faces[0].color.r, b_faces[0].color.g, b_faces[0].color.b);
-
-    // editor_add_mesh(&editor, *mesh);
-    // editor_add_mesh(&editor, *mesh_two);
     editor_add_brush(editor, b_faces, 6);
 
     while (running) {

@@ -1137,6 +1137,8 @@ void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f
 
 void draw_mesh(screen_buffer* buffer, mesh_t* mesh, float_t dt, vec3_f trans, mat4x4_f proj, vec3_f camera_pos, vec3_f camera_front, pixel_data color) {
 
+    printf("1\n");
+
     vec3_f up = {0.0f, 1.0f, 0.0f};
 
     mat4x4_f view_mat = look_at(camera_pos, add_vectors(camera_pos, camera_front), up);
@@ -1148,6 +1150,7 @@ void draw_mesh(screen_buffer* buffer, mesh_t* mesh, float_t dt, vec3_f trans, ma
     triangle_d* triangles_to_raster = malloc(sizeof(triangle_d) * initial_capacity);
 
     for (uint32_t i = 0; i + 2 < mesh->index_count; i += 3) {
+        printf("2\n");
         vertex_t a = mesh->vertices[mesh->indices[i + 0]];
         vertex_t b = mesh->vertices[mesh->indices[i + 1]];
         vertex_t c = mesh->vertices[mesh->indices[i + 2]];
@@ -1155,6 +1158,8 @@ void draw_mesh(screen_buffer* buffer, mesh_t* mesh, float_t dt, vec3_f trans, ma
         vec3_f point_a = a.pos;
         vec3_f point_b = b.pos;
         vec3_f point_c = c.pos;
+
+        printf("3\n");
 
         vec3_f trans_point_a = to_cartesian_coords(
             multiply_vec4_mat4((vec4_f){point_a.x, point_a.y, point_a.z, 1.0f}, trans_mat)
