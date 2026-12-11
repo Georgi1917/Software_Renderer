@@ -96,12 +96,12 @@ int main(void)
     texture_t* tex = load_texture("assets/diamond_ore.jpg");
 
     brush_face_t b_faces[] = {
-        (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 10.0f, (pixel_data){255, 255, 255}, 0, 0},
-        (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 10.0f, (pixel_data){100, 100, 100}, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, 1.0f, 0.0f}, 5.0f, (pixel_data){100, 100, 100}, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, -1.0f, 0.0f}, 5.0f, (pixel_data){100, 100, 100}, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, 0.0f, 1.0f}, 10.0f, (pixel_data){100, 100, 100}, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, 0.0f, -1.0f}, 10.0f, (pixel_data){100, 100, 100}, 0, 0},
+        (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 10.0f, WHITE, 0, 0},
+        (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 10.0f, DARKGREEN, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 1.0f, 0.0f}, 5.0f, VIOLET, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, -1.0f, 0.0f}, 5.0f, MAGENTA, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, 1.0f}, 10.0f, GOLD, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, -1.0f}, 10.0f, DARKBLUE, 0, 0},
     };
 
     editor_add_brush(editor, b_faces, 6);

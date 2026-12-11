@@ -191,41 +191,15 @@ void _draw_brush_face(vertex_t brush_vertices[], brush_face_t b_face, pixel_data
 {
 
     vertex_t curr_vertices[TOTAL_NUMBER_BF_VER_INDICES] = {0};
-    uint8_t  curr_indices[12] = {0};
+    uint8_t  curr_indices[12] = {0, 1, 2, 0, 2, 3};
     uint8_t curr_ver_num = 0;
-    uint8_t curr_idx_num = 0;
 
     for (uint8_t i = 0; i < b_face.curr_idx; i++) {
         curr_vertices[curr_ver_num++] = brush_vertices[b_face.ver_indices[i]];
     }
 
-    for (uint8_t i = 1; i < b_face.curr_idx - 1; i++) {
-        curr_indices[curr_idx_num++] = b_face.ver_indices[0];
-        curr_indices[curr_idx_num++] = b_face.ver_indices[i];
-        curr_indices[curr_idx_num++] = b_face.ver_indices[i + 1];
-    }
-
-    //printf("1\n");
-
-    mesh_t m = {0};
-    //m.vertices = curr_vertices;
-    //m.indices = curr_indices;
-    // memcpy(m.vertices, curr_vertices, curr_ver_num);
-    // memcpy(m.indices, curr_indices, curr_idx_num);
-    // m.vertex_count = curr_ver_num;
-    // m.index_count = curr_idx_num;
-
-    // printf("b_face.curr_idx : %d\n", b_face.curr_idx);
-    // printf("Indices:\n");
-    // for (uint8_t i = 0; i < m.index_count; i++) {
-    //     printf("idx %d : %d\n", i, m.indices[i]);
-    // }
-
-    //printf("2\n");
-
-    //draw_mesh(buffer, &m, 0.0f, (vec3_f){0.0f, 0.0f, 0.0f}, proj, camera_pos, camera_front, color);
-
-    //printf("1\n");
+    draw_poly_from_ver(buffer, curr_vertices, curr_indices, 6, (vec3_f){0.0f, 0.0f, 0.0f}, 
+                       proj, camera_pos, camera_front, color);
 
 }
 
@@ -240,20 +214,12 @@ editor_t* init_editor() {
 
 void update_editor(editor_t* editor, screen_buffer* buffer, vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj) {
 
-    // vec3_f trans = {0.0f, 0.0f, 0.0f};
-
-    // for (uint16_t i = 0; i < editor->curr_num_meshes; i++) {
-    //     draw_mesh(buffer, &editor->meshes[i], 0.0f, trans, proj, camera_pos, camera_front, WHITE);
-    // }
-
-    //printf("3\n");
-
     for (uint16_t i = 0; i < editor->curr_num_brushes; i++) {
         brush_t curr_brush = editor->brushes[i];
-        //printf("4\n");
 
         for (uint8_t j = 0; j < curr_brush.curr_num_b_faces; j++) {
             brush_face_t curr_brush_face = curr_brush.b_faces[j];
+        
             _draw_brush_face(curr_brush.vertices, curr_brush_face, curr_brush_face.color, buffer, camera_pos, camera_front, proj);
         }
 

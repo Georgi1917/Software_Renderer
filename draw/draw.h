@@ -39,5 +39,7 @@ void draw_cube(screen_buffer* buffer, float_t dt, vec3_f trans, mat4x4_f proj, v
 void draw_cube_tex(screen_buffer* buffer, texture_t* tex, vec3_f trans, mat4x4_f proj, vec3_f camera_pos, vec3_f camera_front);
 void draw_mesh(screen_buffer* buffer, mesh_t* mesh, float_t dt, vec3_f trans, mat4x4_f proj, vec3_f camera_pos, vec3_f camera_front, pixel_data color);
 void draw_mesh_tex(screen_buffer* buffer, mesh_t* mesh, texture_t* tex, vec3_f trans, mat4x4_f proj, vec3_f camera_pos, vec3_f camera_front);
+void draw_poly_from_ver(screen_buffer* buffer, vertex_t vertices[], uint8_t indices[], uint8_t idx_buff_size, vec3_f trans, 
+                        mat4x4_f proj, vec3_f camera_pos, vec3_f camera_front, pixel_data color);
 
 #endif //__DRAW_H__
