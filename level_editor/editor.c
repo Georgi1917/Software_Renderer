@@ -98,24 +98,20 @@ void _sort_vertices_around_plane(vertex_t vertices[], uint8_t vertex_count, plan
 void _add_face_ver_to_brush(brush_t* brush, vertex_t face_ver[], uint16_t count_vertices, uint8_t face_idx) {
 
     brush_face_t* face = &brush->b_faces[face_idx];
+    uint8_t temp_idx_array[TOTAL_NUMBER_BF_VER_INDICES] = {0};
+    uint8_t temp_idx_count = 0;
 
     for (uint8_t f = 0; f < count_vertices; f++) {
 
-        uint8_t ver_idx = brush->curr_num_vertices;
-
-        brush->vertices[ver_idx] = face_ver[f];
-        face->ver_indices[face->curr_idx++] = ver_idx;
-
-        brush->curr_num_vertices++;
+        face->vertices[face->curr_ver++] = face_ver[f];
+        temp_idx_array[temp_idx_count++] = f;
 
     }
 
-    for (uint8_t i = 1; i < count_vertices - 1; i++) {
-
-        brush->faces[brush->curr_num_faces++] = face->ver_indices[0];
-        brush->faces[brush->curr_num_faces++] = face->ver_indices[i];
-        brush->faces[brush->curr_num_faces++] = face->ver_indices[i + 1];
-
+    for (uint8_t i = 1; i < temp_idx_count - 1; i++) {
+        face->ver_indices[face->curr_idx++] = temp_idx_array[0];
+        face->ver_indices[face->curr_idx++] = temp_idx_array[i];
+        face->ver_indices[face->curr_idx++] = temp_idx_array[i + 1];
     }
 
 }
@@ -181,32 +177,20 @@ void _generate_brush_vertices(editor_t* editor, brush_t* brush) {
 
     _generate_face_vertices(brush, vertices, curr_vertices);
 
-    mesh_t* mesh = load_mesh_from_vertices(brush->vertices, brush->faces, brush->curr_num_vertices, brush->curr_num_faces);
-    editor_add_mesh(editor, *mesh);
-
 }
 
-void _draw_brush_face(vertex_t brush_vertices[], brush_face_t b_face, pixel_data color, screen_buffer* buffer, 
+void _draw_brush_face(brush_face_t b_face, screen_buffer* buffer, 
                       vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj) 
 {
 
-    vertex_t curr_vertices[TOTAL_NUMBER_BF_VER_INDICES] = {0};
-    uint8_t  curr_indices[12] = {0, 1, 2, 0, 2, 3};
-    uint8_t curr_ver_num = 0;
-
-    for (uint8_t i = 0; i < b_face.curr_idx; i++) {
-        curr_vertices[curr_ver_num++] = brush_vertices[b_face.ver_indices[i]];
-    }
-
-    draw_poly_from_ver(buffer, curr_vertices, curr_indices, 6, (vec3_f){0.0f, 0.0f, 0.0f}, 
-                       proj, camera_pos, camera_front, color);
+    draw_poly_from_ver(buffer, b_face.vertices, b_face.ver_indices, b_face.curr_idx, (vec3_f){0.0f, 0.0f, 0.0f},
+                       proj, camera_pos, camera_front, b_face.color);
 
 }
 
 editor_t* init_editor() {
     editor_t* e = malloc(sizeof(editor_t));
 
-    e->curr_num_meshes = 0;
     e->curr_num_brushes = 0;
 
     return e;
@@ -220,23 +204,10 @@ void update_editor(editor_t* editor, screen_buffer* buffer, vec3_f camera_pos, v
         for (uint8_t j = 0; j < curr_brush.curr_num_b_faces; j++) {
             brush_face_t curr_brush_face = curr_brush.b_faces[j];
         
-            _draw_brush_face(curr_brush.vertices, curr_brush_face, curr_brush_face.color, buffer, camera_pos, camera_front, proj);
+            _draw_brush_face(curr_brush_face, buffer, camera_pos, camera_front, proj);
         }
 
     }
-
-}
-
-bool editor_add_mesh(editor_t* editor, mesh_t mesh) {
-
-    if (editor->curr_num_meshes >= TOTAL_NUMBER_MESHES) {
-        perror("Cannot exceed maximum number of meshes.\n");
-        return false;
-    }
-
-    editor->meshes[editor->curr_num_meshes++] = mesh;
-
-    return true;
 
 }
 
