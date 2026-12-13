@@ -37,6 +37,7 @@ typedef struct {
 
 editor_t* init_editor();
 void update_editor(editor_t* editor, screen_buffer* buffer, vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj);
+void editor_translate_brush(brush_t* brush, vec3_f trans_vec);
 
 bool editor_add_brush(editor_t* editor, brush_face_t faces[], uint16_t face_count);
 

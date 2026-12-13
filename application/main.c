@@ -96,12 +96,12 @@ int main(void)
     texture_t* tex = load_texture("assets/diamond_ore.jpg");
 
     brush_face_t b_faces[] = {
-        (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 10.0f, WHITE, 0, 0},
-        (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 10.0f, DARKGREEN, 0, 0},
+        (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 5.0f, WHITE, 0, 0},
+        (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 5.0f, DARKGREEN, 0, 0},
         (brush_face_t){(vec3_f){0.0f, 1.0f, 0.0f}, 5.0f, VIOLET, 0, 0},
         (brush_face_t){(vec3_f){0.0f, -1.0f, 0.0f}, 5.0f, MAGENTA, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, 0.0f, 1.0f}, 10.0f, GOLD, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, 0.0f, -1.0f}, 10.0f, DARKBLUE, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, 1.0f}, 5.0f, GOLD, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, -1.0f}, 5.0f, DARKBLUE, 0, 0},
     };
 
     editor_add_brush(editor, b_faces, 6);
@@ -228,6 +228,11 @@ int main(void)
         }
         else {
             update_editor(editor, back_buffer, camera, camera_front, proj);
+
+            if (keys[SDL_SCANCODE_R]) {
+                editor_translate_brush(&editor->brushes[0], (vec3_f){0.5f, 0.0f, 0.0f});
+            }
+
         }
 
         printf("Time : %f\r", dt);

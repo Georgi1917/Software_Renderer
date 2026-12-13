@@ -145,7 +145,7 @@ void _generate_face_vertices(brush_t* brush, vertex_t vertices[], uint16_t count
 
 }
 
-void _generate_brush_vertices(editor_t* editor, brush_t* brush) {
+void _generate_brush_vertices(brush_t* brush) {
 
     vertex_t vertices[TOTAL_NUMBER_VERTICES] = {0.0f};
     uint16_t curr_vertices = 0;
@@ -211,6 +211,21 @@ void update_editor(editor_t* editor, screen_buffer* buffer, vec3_f camera_pos, v
 
 }
 
+void editor_translate_brush(brush_t* brush, vec3_f trans_vector) {
+
+    for (uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
+        brush_face_t* face = &brush->b_faces[f];
+
+        face->p.distance += calculate_dot_product(face->p.normal, trans_vector);
+        face->curr_ver = 0;
+        face->curr_idx = 0;
+
+    }
+
+    _generate_brush_vertices(brush);
+
+}
+
 bool editor_add_brush(editor_t* editor, brush_face_t faces[], uint16_t face_count) {
 
     brush_t brush = { 0 };
@@ -225,7 +240,7 @@ bool editor_add_brush(editor_t* editor, brush_face_t faces[], uint16_t face_coun
 
     }
 
-    _generate_brush_vertices(editor, &brush);
+    _generate_brush_vertices(&brush);
     editor->brushes[editor->curr_num_brushes++] = brush;
 
 }
