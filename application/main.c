@@ -96,12 +96,12 @@ int main(void)
     texture_t* tex = load_texture("assets/diamond_ore.jpg");
 
     brush_face_t b_faces[] = {
-        (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 5.0f, WHITE, 0, 0},
-        (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 5.0f, DARKGREEN, 0, 0},
+        (brush_face_t){(vec3_f){1.0f, 0.0f, 0.0f}, 7.0f, WHITE, 0, 0},
+        (brush_face_t){(vec3_f){-1.0f, 0.0f, 0.0f}, 7.0f, DARKGREEN, 0, 0},
         (brush_face_t){(vec3_f){0.0f, 1.0f, 0.0f}, 5.0f, VIOLET, 0, 0},
         (brush_face_t){(vec3_f){0.0f, -1.0f, 0.0f}, 5.0f, MAGENTA, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, 0.0f, 1.0f}, 5.0f, GOLD, 0, 0},
-        (brush_face_t){(vec3_f){0.0f, 0.0f, -1.0f}, 5.0f, DARKBLUE, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, 1.0f}, 7.0f, GOLD, 0, 0},
+        (brush_face_t){(vec3_f){0.0f, 0.0f, -1.0f}, 7.0f, DARKBLUE, 0, 0},
     };
 
     editor_add_brush(editor, b_faces, 6);
@@ -224,14 +224,25 @@ int main(void)
             draw_cube(back_buffer, dt, (vec3_f){-6.0f, 0.0f, 5.0f}, proj, camera, camera_front);
             draw_cube(back_buffer, dt, (vec3_f){6.0f, 0.0f, 5.0f}, proj, camera, camera_front);
             draw_cube_tex(back_buffer, tex, (vec3_f){0.0f, 0.0f, 10.0f}, proj, camera, camera_front);
-            //draw_mesh(back_buffer, mesh, dt, (vec3_f){0.0f, 0.0f, 20.0f}, proj, camera, camera_front, WHITE);
         }
         else {
             update_editor(editor, back_buffer, camera, camera_front, proj);
 
-            if (keys[SDL_SCANCODE_R]) {
+            static bool is_key_pressed_last_frame2 = false;
+
+            if (keys[SDL_SCANCODE_R] && !is_key_pressed_last_frame2) {
+                editor_rotate_brush(&editor->brushes[0], 0);
+            }
+
+            if (keys[SDL_SCANCODE_T]) {
                 editor_translate_brush(&editor->brushes[0], (vec3_f){0.5f, 0.0f, 0.0f});
             }
+
+            if (keys[SDL_SCANCODE_Y]) {
+                editor_translate_brush_face(&editor->brushes[0], (vec3_f){0.5f, 0.0f, 0.0f}, 0);
+            }
+
+            is_key_pressed_last_frame2 = keys[SDL_SCANCODE_R];
 
         }
 

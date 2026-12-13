@@ -70,6 +70,11 @@ mat4x4_f matrix_rotation_y(float_t angle_rad);
 mat4x4_f matrix_rotation_z(float_t angle_rad);
 mat4x4_f matrix_translation(float_t x, float_t y, float_t z);
 
+mat3x3_f matrix3_rotation_x(float_t angle_rad);
+mat3x3_f matrix3_rotation_y(float_t angle_rad);
+mat3x3_f matrix3_rotation_z(float_t angle_rad);
+vec3_f multiply_vec3_mat3(vec3_f vec, mat3x3_f mat);
+
 mat4x4_f multiply_mat4_mat4(mat4x4_f mat1, mat4x4_f mat2);
 vec4_f multiply_vec4_mat4(vec4_f vec, mat4x4_f mat);
 

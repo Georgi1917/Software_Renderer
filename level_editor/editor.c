@@ -211,21 +211,6 @@ void update_editor(editor_t* editor, screen_buffer* buffer, vec3_f camera_pos, v
 
 }
 
-void editor_translate_brush(brush_t* brush, vec3_f trans_vector) {
-
-    for (uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
-        brush_face_t* face = &brush->b_faces[f];
-
-        face->p.distance += calculate_dot_product(face->p.normal, trans_vector);
-        face->curr_ver = 0;
-        face->curr_idx = 0;
-
-    }
-
-    _generate_brush_vertices(brush);
-
-}
-
 bool editor_add_brush(editor_t* editor, brush_face_t faces[], uint16_t face_count) {
 
     brush_t brush = { 0 };
@@ -244,3 +229,71 @@ bool editor_add_brush(editor_t* editor, brush_face_t faces[], uint16_t face_coun
     editor->brushes[editor->curr_num_brushes++] = brush;
 
 }
+
+void editor_translate_brush(brush_t* brush, vec3_f trans_vector) {
+
+    for (uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
+        brush_face_t* face = &brush->b_faces[f];
+
+        face->p.distance += calculate_dot_product(face->p.normal, trans_vector);
+        face->curr_ver = 0;
+        face->curr_idx = 0;
+
+    }
+
+    _generate_brush_vertices(brush);
+
+}
+
+void editor_rotate_brush(brush_t* brush, axis_t axis) {
+    mat3x3_f rot_mat = {0.0f};
+    float_t angle_rad = convert_to_radians(90.0f);
+
+    switch(axis) {
+        case AXIS_X: {
+            rot_mat = matrix3_rotation_x(angle_rad);
+            break;
+        }
+        case AXIS_Y: {
+            rot_mat = matrix3_rotation_y(angle_rad);
+            break;
+        }
+        case AXIS_Z: {
+            rot_mat = matrix3_rotation_z(angle_rad);
+            break;
+        }
+        default: {
+            return;
+        }
+    }
+
+    for (uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
+        brush_face_t* face = &brush->b_faces[f];
+
+        face->p.normal = multiply_vec3_mat3(face->p.normal, rot_mat);
+        face->curr_idx = 0;
+        face->curr_ver = 0;
+
+    }
+
+    _generate_brush_vertices(brush);
+
+}
+
+void editor_translate_brush_face(brush_t* brush, vec3_f trans_vector, uint8_t brush_face_idx) {
+
+    brush_face_t* face = &brush->b_faces[brush_face_idx];
+
+    face->p.distance += calculate_dot_product(face->p.normal, trans_vector);
+
+    for(uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
+        brush_face_t* b_face = &brush->b_faces[f];
+        b_face->curr_ver = 0;
+        b_face->curr_idx = 0;
+    }
+
+    _generate_brush_vertices(brush);
+
+}
+
+

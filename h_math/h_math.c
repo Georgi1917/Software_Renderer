@@ -232,6 +232,52 @@ mat4x4_f matrix_translation(float_t x, float_t y, float_t z) {
     return mat;
 }
 
+mat3x3_f matrix3_rotation_x(float_t angle_rad) {
+    mat3x3_f mat = {0.0f};
+
+    mat.m[0][0] = 1.0f;
+    mat.m[1][1] = cosf(angle_rad);
+    mat.m[1][2] = -sinf(angle_rad);
+    mat.m[2][1] = sinf(angle_rad);
+    mat.m[2][2] = cosf(angle_rad);
+
+    return mat;
+}
+
+mat3x3_f matrix3_rotation_y(float_t angle_rad) {
+    mat3x3_f mat = {0.0f};
+
+    mat.m[0][0] = cosf(angle_rad);
+    mat.m[0][2] = sinf(angle_rad);
+    mat.m[1][1] = 1.0f;
+    mat.m[2][0] = -sinf(angle_rad);
+    mat.m[2][2] = cosf(angle_rad);
+
+    return mat;
+}
+
+mat3x3_f matrix3_rotation_z(float_t angle_rad) {
+    mat3x3_f mat = {0.0f};
+
+    mat.m[0][0] = cosf(angle_rad);
+    mat.m[0][1] = -sinf(angle_rad);
+    mat.m[1][0] = sinf(angle_rad);
+    mat.m[1][1] = cosf(angle_rad);
+    mat.m[2][2] = 1.0f;
+
+    return mat;
+}
+
+vec3_f multiply_vec3_mat3(vec3_f vec, mat3x3_f mat) {
+    vec3_f ret = {0};
+    
+    ret.x = vec.x * mat.m[0][0] + vec.y * mat.m[1][0] + vec.z * mat.m[2][0];
+    ret.y = vec.x * mat.m[0][1] + vec.y * mat.m[1][1] + vec.z * mat.m[2][1];
+    ret.z = vec.x * mat.m[0][2] + vec.y * mat.m[1][2] + vec.z * mat.m[2][2];
+
+    return ret;
+}
+
 mat4x4_f multiply_mat4_mat4(mat4x4_f mat1, mat4x4_f mat2) {
     mat4x4_f mat = {0.0f};
 

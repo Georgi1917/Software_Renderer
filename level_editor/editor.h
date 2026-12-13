@@ -10,6 +10,12 @@
 #include "mesh.h"
 #include "draw.h"
 
+typedef enum {
+    AXIS_X,
+    AXIS_Y,
+    AXIS_Z
+} axis_t;
+
 typedef struct {
     vec3_f normal;
     float_t distance;
@@ -37,8 +43,10 @@ typedef struct {
 
 editor_t* init_editor();
 void update_editor(editor_t* editor, screen_buffer* buffer, vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj);
-void editor_translate_brush(brush_t* brush, vec3_f trans_vec);
-
 bool editor_add_brush(editor_t* editor, brush_face_t faces[], uint16_t face_count);
+
+void editor_translate_brush(brush_t* brush, vec3_f trans_vec);
+void editor_rotate_brush(brush_t* brush, axis_t axis);
+void editor_translate_brush_face(brush_t* brush, vec3_f trans_vec, uint8_t brush_face_idx);
 
 #endif
