@@ -19,9 +19,12 @@ float_t get_time() {
     return (float_t)SDL_GetTicks() / 1000.0f + (float_t)SDL_GetTicksNS() * 1e-9;
 }
 
-void handle_mouse_event(SDL_MouseButtonEvent event, uint16_t buffer_width, uint16_t buffer_height, mat4x4_f proj) {
+void handle_mouse_event(SDL_MouseButtonEvent event, uint16_t buffer_width, uint16_t buffer_height, vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj) {
     if (event.button == SDL_BUTTON_LEFT) {
-        cast_ray(event.x, event.y, buffer_width, buffer_height, proj);
+        ray_t ray = cast_ray(event.x, event.y, buffer_width, buffer_height, camera_pos, camera_front, proj);
+        printf("Ray stats:\n");
+        printf("Ray origin: %f %f %f\n", ray.origin.x, ray.origin.y, ray.origin.z);
+        printf("Ray direction: %f %f %f\n", ray.direction.x, ray.direction.y, ray.direction.z);
     }
 }
 
@@ -134,7 +137,7 @@ int main(void)
                 break;
 
             case SDL_EVENT_MOUSE_BUTTON_DOWN: {
-                handle_mouse_event(event.button, back_buffer->width, back_buffer->height, proj);
+                handle_mouse_event(event.button, back_buffer->width, back_buffer->height, camera, camera_front, proj);
             }
 
             default:
@@ -257,7 +260,7 @@ int main(void)
 
         }
 
-        printf("Time : %f\r", dt);
+        //printf("Time : %f\r", dt);
 
         if (!SDL_UpdateTexture(
                 texture,

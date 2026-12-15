@@ -383,11 +383,27 @@ vec2_f convert_to_ndc(uint16_t x, uint16_t y, uint16_t buffer_width, uint16_t bu
     return ret_point;
 }
 
-vec3_f cast_ray(uint16_t x, uint16_t y, uint16_t buffer_width, uint16_t buffer_height, mat4x4_f proj) {
+ray_t cast_ray(uint16_t x, uint16_t y, uint16_t buffer_width, uint16_t buffer_height, 
+                vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj) 
+{
+    ray_t ret = {0.0f};
+
     vec2_f ndc = convert_to_ndc(x, y, buffer_width, buffer_height);
     vec4_f clip_coords = (vec4_f){ndc.x, ndc.y, 1.0f, 1.0f};
     vec4_f ray_eye = multiply_vec4_mat4(clip_coords, matrix_inverse(proj));
     ray_eye = (vec4_f){ray_eye.x, ray_eye.y, 1.0f, 0.0f};
     
-    printf("Mouse coords: %f %f\n", ray_eye.x, ray_eye.y);
+    mat4x4_f view_mat = look_at(camera_pos, add_vectors(camera_pos, camera_front), (vec3_f){0.0f, 1.0f, 0.0f});
+    vec4_f ray = multiply_vec4_mat4(ray_eye, matrix_inverse(view_mat));
+
+    vec3_f ray_world = (vec3_f){ray.x, ray.y, ray.z};
+    ray_world = normalize(ray_world);
+
+    //printf("Mouse coords: %f %f %f\n", ray_world.x, ray_world.y, ray_world.z);
+
+    ret.origin = camera_pos;
+    ret.direction = ray_world;
+
+    return ret;
+
 }

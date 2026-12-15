@@ -46,6 +46,11 @@ typedef struct {
     float_t m[4][4];
 } mat4x4_f;
 
+typedef struct {
+    vec3_f origin;
+    vec3_f direction;
+} ray_t;
+
 float_t convert_to_radians(float_t degrees);
 float_t calculate_dot_product(vec3_f a, vec3_f b);
 vec3_f calculate_cross_product(vec3_f a, vec3_f b);
@@ -79,6 +84,6 @@ vec3_f multiply_vec3_mat3(vec3_f vec, mat3x3_f mat);
 mat4x4_f multiply_mat4_mat4(mat4x4_f mat1, mat4x4_f mat2);
 vec4_f multiply_vec4_mat4(vec4_f vec, mat4x4_f mat);
 
-vec3_f cast_ray(uint16_t x, uint16_t y, uint16_t buffer_width, uint16_t buffer_height, mat4x4_f proj);
+ray_t cast_ray(uint16_t x, uint16_t y, uint16_t buffer_width, uint16_t buffer_height, vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj);
 
 #endif
