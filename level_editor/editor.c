@@ -1,4 +1,5 @@
 #include "editor.h"
+#include <float.h>
 
 #define EPSILON 0.0001f
 #define TOTAL_NUMBER_PLANE_VERTICES 12
@@ -296,4 +297,68 @@ void editor_translate_brush_face(brush_t* brush, vec3_f trans_vector, uint8_t br
 
 }
 
+bool _check_point_inside_face(brush_face_t face, vec3_f intersection) {
 
+    for (uint8_t v = 0; v < face.curr_ver; v++) {
+        
+        uint8_t next = (v + 1) % face.curr_ver;
+
+        vertex_t a = face.vertices[v];
+        vertex_t b = face.vertices[next];
+
+        vec3_f edge = sub_vectors(b.pos, a.pos);
+        vec3_f to_point = sub_vectors(intersection, a.pos);
+
+        vec3_f c = calculate_cross_product(edge, to_point);
+
+        float_t side = calculate_dot_product(c, face.p.normal);
+
+        if (side > -0.0001f) {
+            return false;
+        }
+
+    }
+
+    return true;
+
+}
+
+void editor_check_for_mousepick(editor_t* editor, ray_t ray) {
+    
+    float_t closest_t = FLT_MAX;
+    uint8_t selected_face = 0;
+
+    for(uint16_t b = 0; b < editor->curr_num_brushes; b++) {
+        brush_t curr_brush = editor->brushes[b];
+
+        for (uint16_t bf = 0; bf < curr_brush.curr_num_b_faces; bf++) {
+            brush_face_t b_face = curr_brush.b_faces[bf];
+            vec3_f intersection = {0.0f};
+            float_t t = 0.0f;
+
+            if (!ray_plane_intersection(ray, b_face.p, &intersection, &t)) 
+            {
+                continue;
+            }
+
+            if(!_check_point_inside_face(b_face, intersection)) 
+            {
+                // printf("Successful intersection!! b_face: %d\n", bf);
+                // printf("Intersection : %f %f %f\n", intersection.x, intersection.y, intersection.z);
+
+                continue;
+            }
+
+            if (t < closest_t) {
+                closest_t = t;
+                selected_face = bf;
+            }
+
+        }
+
+    }
+
+    printf("Closest T : %f\n", closest_t);
+    printf("Selected Face: %d\n", selected_face);
+
+}

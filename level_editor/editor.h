@@ -27,11 +27,6 @@ typedef struct {
 } selected_obj_t;
 
 typedef struct {
-    vec3_f normal;
-    float_t distance;
-} plane_t;
-
-typedef struct {
     plane_t p;
     pixel_data color;
 
@@ -59,5 +54,7 @@ bool editor_add_brush(editor_t* editor, brush_face_t faces[], uint16_t face_coun
 void editor_translate_brush(brush_t* brush, vec3_f trans_vec);
 void editor_rotate_brush(brush_t* brush, axis_t axis);
 void editor_translate_brush_face(brush_t* brush, vec3_f trans_vec, uint8_t brush_face_idx);
+
+void editor_check_for_mousepick(editor_t* editor, ray_t ray);
 
 #endif

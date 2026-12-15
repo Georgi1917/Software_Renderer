@@ -3,6 +3,7 @@
 
 #include <math.h>
 #include <stdint.h>
+#include <stdbool.h>
 
 #define PI 3.1415926535
 
@@ -47,6 +48,11 @@ typedef struct {
 } mat4x4_f;
 
 typedef struct {
+    vec3_f normal;
+    float_t distance;
+} plane_t;
+
+typedef struct {
     vec3_f origin;
     vec3_f direction;
 } ray_t;
@@ -85,5 +91,6 @@ mat4x4_f multiply_mat4_mat4(mat4x4_f mat1, mat4x4_f mat2);
 vec4_f multiply_vec4_mat4(vec4_f vec, mat4x4_f mat);
 
 ray_t cast_ray(uint16_t x, uint16_t y, uint16_t buffer_width, uint16_t buffer_height, vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj);
+bool ray_plane_intersection(ray_t ray, plane_t plane, vec3_f* intersection, float_t* t);
 
 #endif

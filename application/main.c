@@ -114,7 +114,6 @@ int main(void)
     };
 
     editor_add_brush(editor, b_faces, 6);
-    editor_add_brush(editor, b_faces, 6);
 
     while (running) {
 
@@ -137,7 +136,12 @@ int main(void)
                 break;
 
             case SDL_EVENT_MOUSE_BUTTON_DOWN: {
-                handle_mouse_event(event.button, back_buffer->width, back_buffer->height, camera, camera_front, proj);
+                //handle_mouse_event(event.button, back_buffer->width, back_buffer->height, camera, camera_front, proj);
+                if (event.button.button == SDL_BUTTON_LEFT) {
+                    ray_t ray = cast_ray(event.button.x, event.button.y, back_buffer->width, back_buffer->height, 
+                                         camera, camera_front, proj);
+                    editor_check_for_mousepick(editor, ray);
+                }
             }
 
             default:

@@ -407,3 +407,26 @@ ray_t cast_ray(uint16_t x, uint16_t y, uint16_t buffer_width, uint16_t buffer_he
     return ret;
 
 }
+
+bool ray_plane_intersection(ray_t ray, plane_t plane, vec3_f* intersection, float_t* t) {
+
+    float_t denom = calculate_dot_product(plane.normal, ray.direction);
+
+    if (fabsf(denom) < EPSILON) {
+        return false;
+    }
+
+    float_t numerator = plane.distance - calculate_dot_product(plane.normal, ray.origin);
+
+    float_t distance = numerator / denom;
+
+    if (distance < 0.0f) {
+        return false;
+    }
+
+    *t = distance;
+    *intersection = add_vectors(ray.origin, mul_vector(ray.direction, distance));
+
+    return true;
+
+}
