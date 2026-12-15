@@ -1,4 +1,7 @@
 #include "h_math.h"
+#include <stdio.h>
+
+#define EPSILON 1e-10
 
 float_t convert_to_radians(float_t degrees) {
     return degrees * PI / 180.0f;
@@ -232,6 +235,67 @@ mat4x4_f matrix_translation(float_t x, float_t y, float_t z) {
     return mat;
 }
 
+float_t _det3(mat3x3_f mat)
+{
+    return
+        mat.m[0][0] * (mat.m[1][1] * mat.m[2][2] - mat.m[1][2] * mat.m[2][1])
+      - mat.m[0][1] * (mat.m[1][0] * mat.m[2][2] - mat.m[1][2] * mat.m[2][0])
+      + mat.m[0][2] * (mat.m[1][0] * mat.m[2][1] - mat.m[1][1] * mat.m[2][0]);
+}
+
+float_t _minor4(mat4x4_f mat, uint8_t row, uint8_t col)
+{
+    mat3x3_f mat3;
+    uint8_t r = 0, c;
+
+    for (uint8_t i = 0; i < 4; i++) {
+        if (i == row) continue;
+
+        c = 0;
+        for (uint8_t j = 0; j < 4; j++) {
+            if (j == col) continue;
+
+            mat3.m[r][c] = mat.m[i][j];
+            c++;
+        }
+        r++;
+    }
+
+    return _det3(mat3);
+}
+
+float_t _det4(mat4x4_f mat)
+{
+    float_t det = 0;
+
+    for (uint8_t j = 0; j < 4; j++) {
+        det += powf(-1, j) * mat.m[0][j] * _minor4(mat, 0, j);
+    }
+
+    return det;
+}
+
+mat4x4_f matrix_inverse(mat4x4_f mat) {
+    mat4x4_f inv = {0.0f};
+
+    float_t det = _det4(mat);
+
+    if (fabs(det) < EPSILON)
+        perror("Matrix cannot be inversed.\n");
+
+    for (uint8_t i = 0; i < 4; i++) {
+        for (uint8_t j = 0; j < 4; j++) {
+
+            float_t cofactor = powf(-1, i + j) * _minor4(mat, i, j);
+
+            inv.m[j][i] = cofactor / det;
+        }
+    }
+
+    return inv;
+
+}
+
 mat3x3_f matrix3_rotation_x(float_t angle_rad) {
     mat3x3_f mat = {0.0f};
 
@@ -308,4 +372,22 @@ vec3_f to_cartesian_coords(vec4_f vec) {
         vec.z /= vec.w;
     }
     return (vec3_f) { vec.x, vec.y, vec.z };
+}
+
+vec2_f convert_to_ndc(uint16_t x, uint16_t y, uint16_t buffer_width, uint16_t buffer_height) {
+    vec2_f ret_point = {0};
+
+    ret_point.x = (2.0f * x) / buffer_width - 1.0f;
+    ret_point.y = 1.0f - (2.0f * y) / buffer_height;
+
+    return ret_point;
+}
+
+vec3_f cast_ray(uint16_t x, uint16_t y, uint16_t buffer_width, uint16_t buffer_height, mat4x4_f proj) {
+    vec2_f ndc = convert_to_ndc(x, y, buffer_width, buffer_height);
+    vec4_f clip_coords = (vec4_f){ndc.x, ndc.y, 1.0f, 1.0f};
+    vec4_f ray_eye = multiply_vec4_mat4(clip_coords, matrix_inverse(proj));
+    ray_eye = (vec4_f){ray_eye.x, ray_eye.y, 1.0f, 0.0f};
+    
+    printf("Mouse coords: %f %f\n", ray_eye.x, ray_eye.y);
 }

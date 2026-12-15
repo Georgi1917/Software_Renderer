@@ -16,6 +16,16 @@ typedef enum {
     AXIS_Z
 } axis_t;
 
+typedef enum {
+    MESH_T,
+    ENTITY_T
+} selected_type_t;
+
+typedef struct {
+    void* data;
+    selected_type_t type;
+} selected_obj_t;
+
 typedef struct {
     vec3_f normal;
     float_t distance;
@@ -38,6 +48,7 @@ typedef struct {
 
 typedef struct {
     brush_t brushes[TOTAL_NUMBER_BRUSHES];
+    selected_obj_t selected;
     uint16_t curr_num_brushes;
 } editor_t;
 

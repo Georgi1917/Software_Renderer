@@ -19,6 +19,12 @@ float_t get_time() {
     return (float_t)SDL_GetTicks() / 1000.0f + (float_t)SDL_GetTicksNS() * 1e-9;
 }
 
+void handle_mouse_event(SDL_MouseButtonEvent event, uint16_t buffer_width, uint16_t buffer_height, mat4x4_f proj) {
+    if (event.button == SDL_BUTTON_LEFT) {
+        cast_ray(event.x, event.y, buffer_width, buffer_height, proj);
+    }
+}
+
 int main(void)
 {
     screen_buffer *back_buffer = init_screen_buffer(800, 800);
@@ -105,6 +111,7 @@ int main(void)
     };
 
     editor_add_brush(editor, b_faces, 6);
+    editor_add_brush(editor, b_faces, 6);
 
     while (running) {
 
@@ -125,6 +132,10 @@ int main(void)
                     running = false;
                 }
                 break;
+
+            case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+                handle_mouse_event(event.button, back_buffer->width, back_buffer->height, proj);
+            }
 
             default:
                 break;
