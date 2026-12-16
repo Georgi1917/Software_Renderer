@@ -19,15 +19,6 @@ float_t get_time() {
     return (float_t)SDL_GetTicks() / 1000.0f + (float_t)SDL_GetTicksNS() * 1e-9;
 }
 
-void handle_mouse_event(SDL_MouseButtonEvent event, uint16_t buffer_width, uint16_t buffer_height, vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj) {
-    if (event.button == SDL_BUTTON_LEFT) {
-        ray_t ray = cast_ray(event.x, event.y, buffer_width, buffer_height, camera_pos, camera_front, proj);
-        printf("Ray stats:\n");
-        printf("Ray origin: %f %f %f\n", ray.origin.x, ray.origin.y, ray.origin.z);
-        printf("Ray direction: %f %f %f\n", ray.direction.x, ray.direction.y, ray.direction.z);
-    }
-}
-
 int main(void)
 {
     screen_buffer *back_buffer = init_screen_buffer(800, 800);
@@ -114,6 +105,7 @@ int main(void)
     };
 
     editor_add_brush(editor, b_faces, 6);
+    editor_add_brush(editor, b_faces, 6);
 
     while (running) {
 
@@ -136,7 +128,6 @@ int main(void)
                 break;
 
             case SDL_EVENT_MOUSE_BUTTON_DOWN: {
-                //handle_mouse_event(event.button, back_buffer->width, back_buffer->height, camera, camera_front, proj);
                 if (event.button.button == SDL_BUTTON_LEFT) {
                     ray_t ray = cast_ray(event.button.x, event.button.y, back_buffer->width, back_buffer->height, 
                                          camera, camera_front, proj);
@@ -249,15 +240,15 @@ int main(void)
             static bool is_key_pressed_last_frame2 = false;
 
             if (keys[SDL_SCANCODE_R] && !is_key_pressed_last_frame2) {
-                editor_rotate_brush(&editor->brushes[0], 0);
+                editor_rotate_brush(editor, 0, 0);
             }
 
             if (keys[SDL_SCANCODE_T]) {
-                editor_translate_brush(&editor->brushes[0], (vec3_f){0.5f, 0.0f, 0.0f});
+                editor_translate_brush(editor, (vec3_f){0.5f, 0.0f, 0.0f}, 0);
             }
 
             if (keys[SDL_SCANCODE_Y]) {
-                editor_translate_brush_face(&editor->brushes[0], (vec3_f){0.5f, 0.0f, 0.0f}, 0);
+                editor_translate_brush_face(editor, (vec3_f){0.5f, 0.0f, 0.0f}, 0, 0);
             }
 
             is_key_pressed_last_frame2 = keys[SDL_SCANCODE_R];

@@ -193,6 +193,8 @@ editor_t* init_editor() {
     editor_t* e = malloc(sizeof(editor_t));
 
     e->curr_num_brushes = 0;
+    e->selected.brush_idx = -1;
+    e->selected.brush_face_idx = -1;
 
     return e;
 }
@@ -231,12 +233,19 @@ bool editor_add_brush(editor_t* editor, brush_face_t faces[], uint16_t face_coun
 
 }
 
-void editor_translate_brush(brush_t* brush, vec3_f trans_vector) {
+void editor_translate_brush(editor_t* editor, vec3_f trans_vec, int16_t brush_idx) {
+
+    if (brush_idx < 0 || brush_idx > editor->curr_num_brushes) {
+        perror("Invalid brush index.\n");
+        return;
+    }
+
+    brush_t* brush = &editor->brushes[brush_idx];
 
     for (uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
         brush_face_t* face = &brush->b_faces[f];
 
-        face->p.distance += calculate_dot_product(face->p.normal, trans_vector);
+        face->p.distance += calculate_dot_product(face->p.normal, trans_vec);
         face->curr_ver = 0;
         face->curr_idx = 0;
 
@@ -246,7 +255,13 @@ void editor_translate_brush(brush_t* brush, vec3_f trans_vector) {
 
 }
 
-void editor_rotate_brush(brush_t* brush, axis_t axis) {
+void editor_rotate_brush(editor_t* editor, axis_t axis, int16_t brush_idx) {
+
+    if (brush_idx < 0 || brush_idx > editor->curr_num_brushes) {
+        perror("Invalid brush index.\n");
+        return;
+    }
+
     mat3x3_f rot_mat = {0.0f};
     float_t angle_rad = convert_to_radians(90.0f);
 
@@ -268,6 +283,8 @@ void editor_rotate_brush(brush_t* brush, axis_t axis) {
         }
     }
 
+    brush_t* brush = &editor->brushes[brush_idx];
+
     for (uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
         brush_face_t* face = &brush->b_faces[f];
 
@@ -281,11 +298,23 @@ void editor_rotate_brush(brush_t* brush, axis_t axis) {
 
 }
 
-void editor_translate_brush_face(brush_t* brush, vec3_f trans_vector, uint8_t brush_face_idx) {
+void editor_translate_brush_face(editor_t* editor, vec3_f trans_vec, int16_t brush_idx, int8_t brush_face_idx) {
+
+    if (brush_idx < 0 || brush_idx > editor->curr_num_brushes) {
+        perror("Invalid brush index.\n");
+        return;
+    }
+
+    brush_t* brush = &editor->brushes[brush_idx];
+
+    if (brush_face_idx < 0 || brush_face_idx > brush->curr_num_b_faces) {
+        perror("Invalid brush face index.\n");
+        return;
+    }
 
     brush_face_t* face = &brush->b_faces[brush_face_idx];
 
-    face->p.distance += calculate_dot_product(face->p.normal, trans_vector);
+    face->p.distance += calculate_dot_product(face->p.normal, trans_vec);
 
     for(uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
         brush_face_t* b_face = &brush->b_faces[f];
@@ -326,7 +355,8 @@ bool _check_point_inside_face(brush_face_t face, vec3_f intersection) {
 void editor_check_for_mousepick(editor_t* editor, ray_t ray) {
     
     float_t closest_t = FLT_MAX;
-    uint8_t selected_face = 0;
+    int16_t selected_brush = -1;
+    int8_t  selected_face =  -1;
 
     for(uint16_t b = 0; b < editor->curr_num_brushes; b++) {
         brush_t curr_brush = editor->brushes[b];
@@ -336,29 +366,28 @@ void editor_check_for_mousepick(editor_t* editor, ray_t ray) {
             vec3_f intersection = {0.0f};
             float_t t = 0.0f;
 
-            if (!ray_plane_intersection(ray, b_face.p, &intersection, &t)) 
-            {
+            if (!ray_plane_intersection(ray, b_face.p, &intersection, &t)) {
                 continue;
             }
 
-            if(!_check_point_inside_face(b_face, intersection)) 
-            {
-                // printf("Successful intersection!! b_face: %d\n", bf);
-                // printf("Intersection : %f %f %f\n", intersection.x, intersection.y, intersection.z);
-
+            if(!_check_point_inside_face(b_face, intersection)) {
                 continue;
             }
 
             if (t < closest_t) {
                 closest_t = t;
                 selected_face = bf;
+                selected_brush = b;
             }
 
         }
 
     }
 
-    printf("Closest T : %f\n", closest_t);
-    printf("Selected Face: %d\n", selected_face);
+    editor->selected.brush_idx = selected_brush;
+    editor->selected.brush_face_idx = selected_face;
+
+    printf("editor brush: %d\n", editor->selected.brush_idx);
+    printf("editor brush face: %d\n", editor->selected.brush_face_idx);
 
 }

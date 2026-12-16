@@ -16,14 +16,9 @@ typedef enum {
     AXIS_Z
 } axis_t;
 
-typedef enum {
-    MESH_T,
-    ENTITY_T
-} selected_type_t;
-
 typedef struct {
-    void* data;
-    selected_type_t type;
+    int16_t brush_idx;
+    int8_t  brush_face_idx;
 } selected_obj_t;
 
 typedef struct {
@@ -51,9 +46,9 @@ editor_t* init_editor();
 void update_editor(editor_t* editor, screen_buffer* buffer, vec3_f camera_pos, vec3_f camera_front, mat4x4_f proj);
 bool editor_add_brush(editor_t* editor, brush_face_t faces[], uint16_t face_count);
 
-void editor_translate_brush(brush_t* brush, vec3_f trans_vec);
-void editor_rotate_brush(brush_t* brush, axis_t axis);
-void editor_translate_brush_face(brush_t* brush, vec3_f trans_vec, uint8_t brush_face_idx);
+void editor_translate_brush(editor_t* editor, vec3_f trans_vec, int16_t brush_idx);
+void editor_rotate_brush(editor_t* editor, axis_t axis, int16_t brush_idx);
+void editor_translate_brush_face(editor_t* editor, vec3_f trans_vec, int16_t brush_idx, int8_t brush_face_idx);
 
 void editor_check_for_mousepick(editor_t* editor, ray_t ray);
 
