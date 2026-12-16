@@ -240,15 +240,15 @@ int main(void)
             static bool is_key_pressed_last_frame2 = false;
 
             if (keys[SDL_SCANCODE_R] && !is_key_pressed_last_frame2) {
-                editor_rotate_brush(editor, 0, 0);
+                editor_rotate_brush(editor, 0, editor->selected.brush_idx);
             }
 
             if (keys[SDL_SCANCODE_T]) {
-                editor_translate_brush(editor, (vec3_f){0.5f, 0.0f, 0.0f}, 0);
+                editor_translate_brush(editor, (vec3_f){0.5f, 0.0f, 0.0f}, editor->selected.brush_idx);
             }
 
             if (keys[SDL_SCANCODE_Y]) {
-                editor_translate_brush_face(editor, (vec3_f){0.5f, 0.0f, 0.0f}, 0, 0);
+                editor_translate_brush_face(editor, editor->selected.brush_idx, editor->selected.brush_face_idx);
             }
 
             is_key_pressed_last_frame2 = keys[SDL_SCANCODE_R];
