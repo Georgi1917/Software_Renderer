@@ -48,7 +48,7 @@ bool editor_add_brush(editor_t* editor, brush_face_t faces[], uint16_t face_coun
 
 void editor_translate_brush(editor_t* editor, vec3_f trans_vec, int16_t brush_idx);
 void editor_rotate_brush(editor_t* editor, axis_t axis, int16_t brush_idx);
-void editor_translate_brush_face(editor_t* editor, int16_t brush_idx, int8_t brush_face_idx);
+void editor_translate_brush_face(editor_t* editor, int16_t brush_idx, int8_t brush_face_idx, bool translate_inward);
 
 void editor_check_for_mousepick(editor_t* editor, ray_t ray);
 

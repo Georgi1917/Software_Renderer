@@ -107,6 +107,10 @@ int main(void)
     editor_add_brush(editor, b_faces, 6);
     editor_add_brush(editor, b_faces, 6);
 
+    bool editor_translation_mode_brush =  false;
+    bool editor_translation_mode_b_face = false;
+    uint8_t curr_rot_axis = 0;
+
     while (running) {
 
         float_t curr = get_time();
@@ -194,28 +198,32 @@ int main(void)
             );
         }
 
-        if (keys[SDL_SCANCODE_LEFT]) {
-            f_yaw += 60.0f * dt;
-        }
-
-        if (keys[SDL_SCANCODE_RIGHT]) {
-            f_yaw -= 60.0f * dt;
-        }
-
-        if (keys[SDL_SCANCODE_UP]) {
-            f_pitch += 60.0f * dt;
-
-            if (f_pitch > 89.0f) {
-                f_pitch = 89.0f;
+        if (!editor_translation_mode_b_face && 
+            !editor_translation_mode_brush)
+        {
+            if (keys[SDL_SCANCODE_LEFT]) {
+                f_yaw += 60.0f * dt;
             }
-        }
 
-        if (keys[SDL_SCANCODE_DOWN]) {
-            f_pitch -= 60.0f * dt;
-
-            if (f_pitch < -89.0f) {
-                f_pitch = -89.0f;
+            if (keys[SDL_SCANCODE_RIGHT]) {
+                f_yaw -= 60.0f * dt;
             }
+
+            if (keys[SDL_SCANCODE_UP]) {
+                f_pitch += 60.0f * dt;
+
+                if (f_pitch > 89.0f) {
+                    f_pitch = 89.0f;
+                }
+            }
+
+            if (keys[SDL_SCANCODE_DOWN]) {
+                f_pitch -= 60.0f * dt;
+
+                if (f_pitch < -89.0f) {
+                    f_pitch = -89.0f;
+                }
+            }   
         }
 
         static bool is_key_pressed_last_frame = false;
@@ -240,18 +248,55 @@ int main(void)
             static bool is_key_pressed_last_frame2 = false;
 
             if (keys[SDL_SCANCODE_R] && !is_key_pressed_last_frame2) {
-                editor_rotate_brush(editor, 0, editor->selected.brush_idx);
+                editor_rotate_brush(editor, curr_rot_axis, editor->selected.brush_idx);
             }
 
-            if (keys[SDL_SCANCODE_T]) {
-                editor_translate_brush(editor, (vec3_f){0.5f, 0.0f, 0.0f}, editor->selected.brush_idx);
+            if (keys[SDL_SCANCODE_T] && !is_key_pressed_last_frame2) {
+                editor_translation_mode_brush = editor_translation_mode_brush ? false : true;
+                editor_translation_mode_b_face = false;
             }
 
-            if (keys[SDL_SCANCODE_Y]) {
-                editor_translate_brush_face(editor, editor->selected.brush_idx, editor->selected.brush_face_idx);
+            if (keys[SDL_SCANCODE_Y] && !is_key_pressed_last_frame2) {
+                editor_translation_mode_b_face = editor_translation_mode_b_face ? false : true;
+                editor_translation_mode_brush = false;
             }
 
-            is_key_pressed_last_frame2 = keys[SDL_SCANCODE_R];
+            if (editor_translation_mode_brush) {
+                if (keys[SDL_SCANCODE_UP] && keys[SDL_SCANCODE_LCTRL]) {
+                    editor_translate_brush(editor, (vec3_f){0.0f, 0.5f, 0.0f}, editor->selected.brush_idx);
+                }
+                if (keys[SDL_SCANCODE_DOWN] && keys[SDL_SCANCODE_LCTRL]) {
+                    editor_translate_brush(editor, (vec3_f){0.0f, -0.5f, 0.0f}, editor->selected.brush_idx);
+                }
+                if (keys[SDL_SCANCODE_UP] && !keys[SDL_SCANCODE_LCTRL]) {
+                    editor_translate_brush(editor, (vec3_f){0.0f, 0.0f, 0.5f}, editor->selected.brush_idx);
+                }
+                if (keys[SDL_SCANCODE_DOWN] && !keys[SDL_SCANCODE_LCTRL]) {
+                    editor_translate_brush(editor, (vec3_f){0.0f, 0.0f, -0.5f}, editor->selected.brush_idx);
+                }
+                if (keys[SDL_SCANCODE_RIGHT]) {
+                    editor_translate_brush(editor, (vec3_f){0.5f, 0.0f, 0.0f}, editor->selected.brush_idx);
+                }
+                if (keys[SDL_SCANCODE_LEFT]) {
+                    editor_translate_brush(editor, (vec3_f){-0.5f, 0.0f, 0.0f}, editor->selected.brush_idx);
+                }
+            }
+
+            if (editor_translation_mode_b_face) {
+                if (keys[SDL_SCANCODE_RIGHT]) {
+                    editor_translate_brush_face(editor, editor->selected.brush_idx, editor->selected.brush_face_idx, false);
+                }
+                if (keys[SDL_SCANCODE_LEFT]) {
+                    editor_translate_brush_face(editor, editor->selected.brush_idx, editor->selected.brush_face_idx, true);
+                }
+            }
+
+            if (keys[SDL_SCANCODE_U] && !is_key_pressed_last_frame2) {
+                curr_rot_axis = (curr_rot_axis + 1) % 3;
+            }
+
+            is_key_pressed_last_frame2 = keys[SDL_SCANCODE_R] || keys[SDL_SCANCODE_T] || 
+                                         keys[SDL_SCANCODE_Y] || keys[SDL_SCANCODE_U];
 
         }
 

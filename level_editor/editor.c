@@ -298,7 +298,7 @@ void editor_rotate_brush(editor_t* editor, axis_t axis, int16_t brush_idx) {
 
 }
 
-void editor_translate_brush_face(editor_t* editor, int16_t brush_idx, int8_t brush_face_idx) {
+void editor_translate_brush_face(editor_t* editor, int16_t brush_idx, int8_t brush_face_idx, bool translate_inward) {
 
     if (brush_idx < 0 || brush_idx > editor->curr_num_brushes) {
         perror("Invalid brush index.\n");
@@ -315,7 +315,9 @@ void editor_translate_brush_face(editor_t* editor, int16_t brush_idx, int8_t bru
     brush_face_t* face = &brush->b_faces[brush_face_idx];
     vec3_f t_vec = face->p.normal;
 
-    face->p.distance += calculate_dot_product(face->p.normal, div_vector(t_vec, -2.0f));
+    float_t denom = translate_inward ? -2.0f : 2.0f;
+
+    face->p.distance += calculate_dot_product(face->p.normal, div_vector(t_vec, denom));
 
     for(uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
         brush_face_t* b_face = &brush->b_faces[f];
