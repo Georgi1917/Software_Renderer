@@ -399,8 +399,6 @@ ray_t cast_ray(uint16_t x, uint16_t y, uint16_t buffer_width, uint16_t buffer_he
     vec3_f ray_world = (vec3_f){ray.x, ray.y, ray.z};
     ray_world = normalize(ray_world);
 
-    //printf("Mouse coords: %f %f %f\n", ray_world.x, ray_world.y, ray_world.z);
-
     ret.origin = camera_pos;
     ret.direction = ray_world;
 

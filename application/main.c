@@ -105,7 +105,6 @@ int main(void)
     };
 
     editor_add_brush(editor, b_faces, 6);
-    editor_add_brush(editor, b_faces, 6);
 
     bool editor_translation_mode_brush =  false;
     bool editor_translation_mode_b_face = false;

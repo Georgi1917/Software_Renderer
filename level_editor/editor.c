@@ -45,6 +45,35 @@ bool is_point_inside_brush(const brush_t brush, const vec3_f point) {
 
 }
 
+vec3_f _get_brush_center(brush_t* brush) {
+    
+    vec3_f min = brush->b_faces[0].vertices[0].pos;
+    vec3_f max = brush->b_faces[0].vertices[0].pos;
+
+    for (uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
+
+        brush_face_t face = brush->b_faces[f];
+
+        for (uint8_t v = 0; v < face.curr_ver; v++) {
+
+            vec3_f vc = face.vertices[v].pos;
+
+            min.x = fminf(min.x, vc.x);
+            min.y = fminf(min.y, vc.y);
+            min.z = fminf(min.z, vc.z);
+
+            max.x = fmaxf(max.x, vc.x);
+            max.y = fmaxf(max.y, vc.y);
+            max.z = fmaxf(max.z, vc.z);
+
+        }
+
+    }
+
+    return mul_vector(add_vectors(min, max), 0.5f);
+
+}
+
 vec3_f _get_plane_center(vertex_t vertices[], uint8_t vertices_count) {
     vec3_f center = {0.0f};
 
@@ -284,11 +313,21 @@ void editor_rotate_brush(editor_t* editor, axis_t axis, int16_t brush_idx) {
     }
 
     brush_t* brush = &editor->brushes[brush_idx];
+    vec3_f b_center = _get_brush_center(brush);
+    printf("center : %f %f %f\n", b_center.x, b_center.y, b_center.z);
 
     for (uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
         brush_face_t* face = &brush->b_faces[f];
 
-        face->p.normal = multiply_vec3_mat3(face->p.normal, rot_mat);
+        vec3_f old_normal = face->p.normal;
+
+        //face->p.normal = multiply_vec3_mat3(face->p.normal, rot_mat);
+
+        vec3_f rotated = multiply_vec3_mat3(old_normal, rot_mat);
+        
+        face->p.distance += calculate_dot_product(sub_vectors(rotated, old_normal), b_center);
+        face->p.normal = rotated;
+
         face->curr_idx = 0;
         face->curr_ver = 0;
 
@@ -389,8 +428,5 @@ void editor_check_for_mousepick(editor_t* editor, ray_t ray) {
 
     editor->selected.brush_idx = selected_brush;
     editor->selected.brush_face_idx = selected_face;
-
-    // printf("editor brush: %d\n", editor->selected.brush_idx);
-    // printf("editor brush face: %d\n", editor->selected.brush_face_idx);
 
 }
