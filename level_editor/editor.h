@@ -40,6 +40,7 @@ typedef struct {
     brush_t brushes[TOTAL_NUMBER_BRUSHES];
     selected_obj_t selected;
     uint16_t curr_num_brushes;
+    uint8_t  grid_size;
 } editor_t;
 
 editor_t* init_editor();

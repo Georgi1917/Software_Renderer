@@ -224,6 +224,7 @@ editor_t* init_editor() {
     e->curr_num_brushes = 0;
     e->selected.brush_idx = -1;
     e->selected.brush_face_idx = -1;
+    e->grid_size = 8;
 
     return e;
 }
@@ -270,6 +271,7 @@ void editor_translate_brush(editor_t* editor, vec3_f trans_vec, int16_t brush_id
     }
 
     brush_t* brush = &editor->brushes[brush_idx];
+    trans_vec = mul_vector(trans_vec, (float_t)editor->grid_size);
 
     for (uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
         brush_face_t* face = &brush->b_faces[f];
@@ -314,14 +316,11 @@ void editor_rotate_brush(editor_t* editor, axis_t axis, int16_t brush_idx) {
 
     brush_t* brush = &editor->brushes[brush_idx];
     vec3_f b_center = _get_brush_center(brush);
-    printf("center : %f %f %f\n", b_center.x, b_center.y, b_center.z);
 
     for (uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
         brush_face_t* face = &brush->b_faces[f];
 
         vec3_f old_normal = face->p.normal;
-
-        //face->p.normal = multiply_vec3_mat3(face->p.normal, rot_mat);
 
         vec3_f rotated = multiply_vec3_mat3(old_normal, rot_mat);
         
@@ -352,11 +351,10 @@ void editor_translate_brush_face(editor_t* editor, int16_t brush_idx, int8_t bru
     }
 
     brush_face_t* face = &brush->b_faces[brush_face_idx];
-    vec3_f t_vec = face->p.normal;
+    int8_t mul = translate_inward ? -editor->grid_size : editor->grid_size;
+    vec3_f t_vec = mul_vector(face->p.normal, (float_t)mul);
 
-    float_t denom = translate_inward ? -2.0f : 2.0f;
-
-    face->p.distance += calculate_dot_product(face->p.normal, div_vector(t_vec, denom));
+    face->p.distance += calculate_dot_product(face->p.normal, t_vec);
 
     for(uint8_t f = 0; f < brush->curr_num_b_faces; f++) {
         brush_face_t* b_face = &brush->b_faces[f];

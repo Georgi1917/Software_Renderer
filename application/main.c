@@ -261,31 +261,31 @@ int main(void)
             }
 
             if (editor_translation_mode_brush) {
-                if (keys[SDL_SCANCODE_UP] && keys[SDL_SCANCODE_LCTRL]) {
-                    editor_translate_brush(editor, (vec3_f){0.0f, 0.5f, 0.0f}, editor->selected.brush_idx);
+                if (keys[SDL_SCANCODE_UP] && !is_key_pressed_last_frame2 && keys[SDL_SCANCODE_LCTRL]) {
+                    editor_translate_brush(editor, (vec3_f){0.0f, 1.0f, 0.0f}, editor->selected.brush_idx);
                 }
-                if (keys[SDL_SCANCODE_DOWN] && keys[SDL_SCANCODE_LCTRL]) {
-                    editor_translate_brush(editor, (vec3_f){0.0f, -0.5f, 0.0f}, editor->selected.brush_idx);
+                if (keys[SDL_SCANCODE_DOWN] && !is_key_pressed_last_frame2 && keys[SDL_SCANCODE_LCTRL]) {
+                    editor_translate_brush(editor, (vec3_f){0.0f, -1.0f, 0.0f}, editor->selected.brush_idx);
                 }
-                if (keys[SDL_SCANCODE_UP] && !keys[SDL_SCANCODE_LCTRL]) {
-                    editor_translate_brush(editor, (vec3_f){0.0f, 0.0f, 0.5f}, editor->selected.brush_idx);
+                if (keys[SDL_SCANCODE_UP] && !is_key_pressed_last_frame2 && !keys[SDL_SCANCODE_LCTRL]) {
+                    editor_translate_brush(editor, (vec3_f){0.0f, 0.0f, 1.0f}, editor->selected.brush_idx);
                 }
-                if (keys[SDL_SCANCODE_DOWN] && !keys[SDL_SCANCODE_LCTRL]) {
-                    editor_translate_brush(editor, (vec3_f){0.0f, 0.0f, -0.5f}, editor->selected.brush_idx);
+                if (keys[SDL_SCANCODE_DOWN] && !is_key_pressed_last_frame2 && !keys[SDL_SCANCODE_LCTRL]) {
+                    editor_translate_brush(editor, (vec3_f){0.0f, 0.0f, -1.0f}, editor->selected.brush_idx);
                 }
-                if (keys[SDL_SCANCODE_RIGHT]) {
-                    editor_translate_brush(editor, (vec3_f){0.5f, 0.0f, 0.0f}, editor->selected.brush_idx);
+                if (keys[SDL_SCANCODE_RIGHT] && !is_key_pressed_last_frame2) {
+                    editor_translate_brush(editor, (vec3_f){1.0f, 0.0f, 0.0f}, editor->selected.brush_idx);
                 }
-                if (keys[SDL_SCANCODE_LEFT]) {
-                    editor_translate_brush(editor, (vec3_f){-0.5f, 0.0f, 0.0f}, editor->selected.brush_idx);
+                if (keys[SDL_SCANCODE_LEFT] && !is_key_pressed_last_frame2) {
+                    editor_translate_brush(editor, (vec3_f){-1.0f, 0.0f, 0.0f}, editor->selected.brush_idx);
                 }
             }
 
             if (editor_translation_mode_b_face) {
-                if (keys[SDL_SCANCODE_RIGHT]) {
+                if (keys[SDL_SCANCODE_RIGHT] && !is_key_pressed_last_frame2) {
                     editor_translate_brush_face(editor, editor->selected.brush_idx, editor->selected.brush_face_idx, false);
                 }
-                if (keys[SDL_SCANCODE_LEFT]) {
+                if (keys[SDL_SCANCODE_LEFT] && !is_key_pressed_last_frame2) {
                     editor_translate_brush_face(editor, editor->selected.brush_idx, editor->selected.brush_face_idx, true);
                 }
             }
@@ -295,7 +295,9 @@ int main(void)
             }
 
             is_key_pressed_last_frame2 = keys[SDL_SCANCODE_R] || keys[SDL_SCANCODE_T] || 
-                                         keys[SDL_SCANCODE_Y] || keys[SDL_SCANCODE_U];
+                                         keys[SDL_SCANCODE_Y] || keys[SDL_SCANCODE_U] ||
+                                         keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_LEFT] ||
+                                         keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_DOWN];
 
         }
 
